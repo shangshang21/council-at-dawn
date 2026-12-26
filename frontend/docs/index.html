@@ -26,9 +26,10 @@
 <div class="section-heading"><p class="eyebrow">THE MEETING / 会议过程</p><h2 id="steps-title">吵归吵，规矩还在。</h2></div>
 <ol class="timeline"><li><b>01</b><span>行情</span><small>先把行情摊到桌上</small></li><li><b>02</b><span>提议</span><small>鲸鱼说，这笔能买</small></li><li><b>03</b><span>复核</span><small>云说，亏过头了</small></li><li><b>04</b><span>裁决</span><small>拿笔的那个还是想买</small></li><li><b>05</b><span>四道关</span><small>第三道，一个大红叉</small></li><li><b>06</b><span>散会</span><small>天亮了，一单没下</small></li></ol>
 </section>
-<section class="modes" aria-labelledby="modes-title"><h2 id="modes-title">自己来一场</h2><div class="mode-grid">
-<article><span class="mode-index">01 / WEB</span><h3>在网页里看</h3><p>三个夜晚可以挑：一个要买、一个不让；看不清，先不动；复核的人没回话。</p><a href="live.html?replay=1">开会 <span aria-hidden="true">↗</span></a></article>
-<article><span class="mode-index">02 / LOCAL</span><h3>在自己电脑上跑</h3><p>四道关是真的程序在算。装好 Python 依赖就能让它当场再判一遍，不用密钥。</p><details><summary>查看启动命令</summary><pre><code>python -m venv .venv
+<section class="modes" aria-labelledby="modes-title"><h2 id="modes-title">自己来一场</h2><div class="mode-grid three">
+<article class="push"><span class="mode-index">01 / 动手</span><h3>自己推行情</h3><p>桌角有两个按钮。拉一把，他们就爬起来开会；等笔写到第四关前砸一下，看看会怎样。</p><a href="live.html?now=sim">去推一把 <span aria-hidden="true">↗</span></a></article>
+<article><span class="mode-index">02 / 看戏</span><h3>在网页里看</h3><p>三个夜晚可以挑：一个要买、一个不让；看不清，先不动；复核的人没回话。</p><a href="live.html?replay=1">开会 <span aria-hidden="true">↗</span></a></article>
+<article><span class="mode-index">03 / 本地</span><h3>在自己电脑上跑</h3><p>四道关是真的程序在算。装好 Python 依赖就能让它当场再判一遍，不用密钥。</p><details><summary>查看启动命令</summary><pre><code>python -m venv .venv
 # 激活虚拟环境后：
 python -m pip install -r requirements.txt
 python integration_server.py</code></pre><p>在自己的电脑打开 <code>http://127.0.0.1:4321/</code>。</p></details></article>

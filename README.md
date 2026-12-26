@@ -2,7 +2,7 @@
 
 **凌晨三点，三个小家伙在书桌上开会：买，还是不买。** 一个想买，一个不让，一个拿着笔。吵完还得过四道关，有一道没过，就是不买。
 
-[打开作品页](https://shangshang21.github.io/council-at-dawn/) · [直接看他们开会](https://shangshang21.github.io/council-at-dawn/live.html?replay=1) · [54 秒短片，开声音看](frontend/docs/media/council-film.mp4)
+[打开作品页](https://shangshang21.github.io/council-at-dawn/) · [直接看他们开会](https://shangshang21.github.io/council-at-dawn/live.html?replay=1) · [自己推行情](https://shangshang21.github.io/council-at-dawn/live.html?now=sim) · [54 秒短片，开声音看](frontend/docs/media/council-film.mp4)
 
 [![没买。天亮了，散会。](frontend/docs/media/decision.jpg)](https://shangshang21.github.io/council-at-dawn/)
 
@@ -19,9 +19,22 @@
 - 短片 1440×900、24 帧，由同一个网页逐帧渲染，声轨也是同一套声音引擎算的。
 - 手机能看，也能只读文字；系统设了"减少动态效果"时，不晃镜头，不闪反白。
 
+## 自己推行情
+
+[`live.html?now=sim`](https://shangshang21.github.io/council-at-dawn/live.html?now=sim) 里的行情是模拟的，推不推由你。
+
+1. **拉一把**：3 分钟里动够 0.08%，三个小家伙就自己起来开会。也可以点「现在就开会」。
+2. **他们现算**：涨得比平时一分钟的波动明显，才有人想买；按最近的波动估最坏亏多少，超过 4 就不行。
+3. **第四关看的是当下**：笔写到那一行，才去读那一刻的价格。开会这会儿价钱跑远了，当场打叉。
+4. **怎么收场**：过了也只记在本子上，不下单。
+
+把地址里的 `now=sim` 换成 `now=1`，读的就是交易所（OKX）的公开报价，不用账号，网页直接连；连不上的地方会停在原地。这一项还是试验。
+
+这里的三个角色是几条写死的规则，在 `frontend/source/web/council-now.js`，不是真的在问三家模型。
+
 ## 说明和可验证范围
 
-**不是交易工具，也不构成投资建议。** 页面里不重复这些话，都写在这里。这是一个离线漫画演示。由三种**合成测试夹具**驱动：观察、风险拒绝、复核超时。没有真实行情、真实三模型调用、实盘、纸面执行器或收益承诺。角色形象只是漫画演绎。
+**不是交易工具，也不构成投资建议。** 页面里不重复这些话，都写在这里。这是一个离线漫画演示。由三种**合成测试夹具**驱动：观察、风险拒绝、复核超时。除 `now=1` 只读公开报价外，没有真实行情；也没有真实三模型调用、实盘、纸面执行器或收益承诺。角色形象只是漫画演绎。
 
 - **公开网页**：只回放原 Stage 7.2 校验核心在离线夹具上的记录结果；没有 API 或后台运行。可在静态网页环境使用。
 - **本地演练**：隔离的精简 Python 程序实时运行同一套 Stage 7.2 会议判定核心、契约和四层校验的源码摘录；真实模型配置和执行器已移除。每次创建独立的空演示 SQLite，虚拟订单、成交均为零，余额为测试初值。该简化账本不等于原私有仓库完整运行环境。
