@@ -1,4 +1,4 @@
-import {councilFetch,recordedMode} from './council-transport.js';
+import {councilFetch,recordedMode,nowMode,now as watch} from './council-transport.js';
 import {scene} from '../src/main.js';
 import {say,bubble as bubbleLine,GATES,VERDICT,WHY} from '../src/council-words.js';
 import {createSound,renderFoley} from './council-sound.js';
@@ -66,7 +66,7 @@ function clearRun(runId=null){
  renderKey='';S?.setCouncil?.(null,'idle');t=0;
 }
 function setConnected(v){
- const was=connected;connected=v;body.classList.toggle('offline',!v);text('#connection',v?(recordedMode?'回放':'本地开会'):'连接中断');
+ const was=connected;connected=v;body.classList.toggle('offline',!v);text('#connection',v?(nowMode?'实时行情':recordedMode?'回放':'本地开会'):'连接中断');
  if(!v){
    if(!was&&body.dataset.state==='offline')return;
    clockLastMs=null;body.classList.add('scene-reset');body.dataset.state='offline';text('#backend-status','连接中断 · 暂停回放');text('#replay-status','等连上再继续');
@@ -85,7 +85,7 @@ function updateControls(){
  const busy=requesting||!!(currentRun&&!backend)||backend?.state==='running'||replaying;
  $start.disabled=!bootReady||!connected||busy;
  $scenario.disabled=!bootReady||!connected||busy;
- $start.innerHTML=requesting?'正在开会 <span>⋯</span>':backend?.state==='running'?'会议进行中 <span>⋯</span>':replaying?'正在开会 <span>⋯</span>':'开会 <span>→</span>';
+ $start.innerHTML=requesting?'正在开会 <span>⋯</span>':backend?.state==='running'?'会议进行中 <span>⋯</span>':replaying?'正在开会 <span>⋯</span>':nowMode?'现在就开会 <span>→</span>':'开会 <span>→</span>';
  const physical=root.classList.contains('physical-scenery'), cleanMobile=mobileUI.matches;
  $('#read-text').hidden=cleanMobile?shownSeq===0:!physical;
  const recordAvailable=complete&&connected&&phase==='finished'&&!!backend?.result&&shownSeq===backend.events.length&&visualReady();
@@ -126,7 +126,7 @@ function revealReceipt(){
  if(complete||!connected||backend?.state!=='completed'||phase!=='finished'||!backend.result||shownSeq!==backend.events.length||!visualReady())return;
  const r=backend.result;complete=true;closing=false;
  const outcome=VERDICT[r.outcome]||'散会。';
- text('#receipt-outcome',outcome);text('#receipt-reason',WHY[r.reason]||'一单没下。');
+ text('#receipt-outcome',outcome);text('#receipt-reason',r.why||WHY[r.reason]||'一单没下。');
  text('#receipt-orders',String(r.orders??'—'));text('#receipt-fills',String(r.fills??'—'));text('#receipt-balance',format(r.balance));
  const rows=$('#receipt-validations');rows.replaceChildren();
  const names=GATES;
@@ -237,8 +237,13 @@ function draw(now){
  }
 }
 function resize(){if(!S)return;const a=Math.round(innerWidth*sceneDpr),b=Math.round(innerHeight*sceneDpr);const k=a+'x'+b;if(k!==sizeKey){sizeKey=k;S.size(a,b);renderKey=''}}
+let liveAt=0,liveRev=-1;
+function nightWatch(t){
+ watch.advance(visualReady()&&t>=eventUntil&&shownSeq?shownSeq:-1);watch.mark(complete);
+ if(t-liveAt>450){liveAt=t;const l=watch.live();if(l&&l.rev!==liveRev&&S?.setLive){liveRev=l.rev;S.setLive(l);}if(!currentRun||complete){text('#watch',watch.watch());if(bootReady&&connected&&!requesting&&!$start.disabled&&watch.wake())void start();}else text('#watch','正在开会');}
+}
 function frame(now){
- requestAnimationFrame(frame);if(now>=nextPoll){nextPoll=now+420;void poll()}director(now);
+ requestAnimationFrame(frame);if(nowMode)nightWatch(now);if(now>=nextPoll){nextPoll=now+420;void poll()}director(now);
  // Cap at 30fps and adapt resolution to actual renderer cost.
  const dirty=renderKey!==[currentRun,shownSeq,connected?phase:'idle',complete,connected].join('|');
  if(S&&(now-lastDraw>1000/(perfFps??30)||dirty)&&(!document.hidden||drawn===0)&&shouldRenderEventFrame({eventFrames,dirty,connected,settledSeq,shownSeq,visualTail:phase==='finished'&&!complete&&!motion})){lastDraw=now;drawn++;try{draw(now)}catch(e){useFallback('画面没跑起来，先看文字。')}}
@@ -267,6 +272,7 @@ async function boot(){
  }catch(e){mode='静帧';text('#scene-mode',mode);body.dataset.renderMode=mode;S=null;root.classList.remove('ready','physical-scenery');$('#read-text').hidden=true;$('#read-record').hidden=true;body.classList.remove('scene-reset')}
  finally{bootReady=true;updateControls()}
 }
+if(nowMode){document.body.classList.add('now-mode');const w=document.createElement('p');w.id='watch';w.textContent='正在接行情';$('.control-row').before(w);$('.selector').hidden=true;}
 if(recordedMode){document.body.classList.add('recorded-mode');$scenario.value='reject';}
 text('#live-call',idleNotice);
 boot();

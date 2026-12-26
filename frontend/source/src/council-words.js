@@ -20,8 +20,9 @@ export const VERDICT={REJECTED:'没买。',HOLD:'先不动。',ACCEPTED:'过了�
 export const WHY={RISK_REVIEW_REJECTED:'亏过头的单子，谁想买都不行。',FIXED_HOLD_OBSERVATION:'看不清的时候，不动也是决定。','B_FAILED:DEEPSEEK_TIMEOUT':'没人复核，就不买。'};
 export function say(e,result=null){
  if(!e)return '';
+ if(e.say)return e.say;
  if(e.phase?.endsWith('_start'))return START[e.role]??'等一下。';
  if(e.phase==='finished'){const o=result?.outcome??e.code;return (VERDICT[o]??'散会。')+(result?.balance!=null?'一单没下，'+n(result.balance)+' 还是 '+n(result.balance)+'。':'一单没下。');}
  return BY[e.code]?.(e)??e.text??'';
 }
-export const bubble=e=>e?(e.phase?.endsWith('_start')?START[e.role]:BUBBLE[e.code])??say(e):'';
+export const bubble=e=>e?e.bubble??(e.phase?.endsWith('_start')?START[e.role]:BUBBLE[e.code])??say(e):'';

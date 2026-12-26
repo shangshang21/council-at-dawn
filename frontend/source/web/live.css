@@ -143,3 +143,10 @@ body.scene-reset .screen canvas{visibility:hidden}
 .sound:focus-visible{outline:3px solid #fff0c9;outline-offset:3px}
 .footnote a{color:inherit;text-underline-offset:3px}
 @media(max-width:740px){.sound{margin-right:0;min-height:44px;font-size:12px;padding:8px 11px}}
+
+/* Night watch */
+.now-mode .selector{display:none!important}
+#watch{margin:4px 0 8px;font:700 14px/1.4 UI,sans-serif;color:#efd59f;font-variant-numeric:tabular-nums}
+html.physical-scenery body:not([data-phase=idle]):not([data-phase=finished]) #watch{display:none}
+@media(max-width:740px){#watch{text-align:center;font-size:13px}}
+.now-mode .intro{display:none}

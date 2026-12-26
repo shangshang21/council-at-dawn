@@ -20,7 +20,7 @@ export function visibleCouncil(s, phase='idle') {
     const isError=last?.phase?.endsWith('_error'), isResult=last?.phase?.endsWith('_result'), isStart=last?.phase?.endsWith('_start');
     return [role,{role,last,label:isError?'没回话':isResult?'说完了':isStart?'在看':phase==='finished'||phase==='error'?'没轮到':'等着',text:last?say(last):(phase==='finished'||phase==='error'?'没轮到。':'还没轮到。'),active:phase===role && !!last&&!isError,done:!!isResult,error:!!isError}];
   }));
-  return {phase,level,events,market,result,roleStates,latest:events.at(-1), scenario:s?.scenario, run:s?.runId, state:s?.state};
+  return {phase,level,events,market,screen:s?.live??market,result,roleStates,latest:events.at(-1), scenario:s?.scenario, run:s?.runId, state:s?.state};
 }
 function rect(g,x,y,w,h,color,r=0) {g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();}
 function rule(g,x,y,w,color=C.border,h=3) {g.fillStyle=color;g.fillRect(x,y,w,h);}
@@ -42,9 +42,9 @@ function roleCard(g,v,r,x,y,w,h,small=false){
   wrap(g,s.text,x+28,y+119,w-56,small?36:38,s.last?C.paper:C.dim,small?2:3,1.26);
 }
 function topQuote(g,v,w,x,y){
-  txt(g,v.market?.symbol??'等行情',x,y,48,C.paper,800);
-  txt(g,num(v.market?.price),w-x,y,64,C.yellow,700,'right',true);
-  txt(g,v.market?'4 小时 '+pct(v.market.change4h):'',x,y+60,38,C.teal,700);
+  const m=v.screen,col=m?.dir>0?C.teal:m?.dir<0?C.red:C.yellow;txt(g,m?.symbol??'等行情',x,y,48,C.paper,800);
+  txt(g,num(m?.price),w-x,y,m?.dir?84:64,col,700,'right',true);
+  txt(g,m?(m.move5!=null?'5 分钟 '+pct(m.move5):'4 小时 '+pct(m.change4h)):'',x,y+60,38,(m?.move5??m?.change4h)<0?C.red:C.teal,700);
 }
 function candles(g,m,x,y,w,h){
   const rows=Array.isArray(m?.candles)?m.candles.filter(q=>q&&q.open!=null&&q.close!=null&&q.high!=null&&q.low!=null&&[q.open,q.close,q.high,q.low].every(v=>Number.isFinite(Number(v)))):[];
@@ -52,10 +52,11 @@ function candles(g,m,x,y,w,h){
   const hi=Math.max(...rows.map(q=>+q.high));const lo=Math.min(...rows.map(q=>+q.low));const range=Math.max((hi-lo), Math.abs(hi)*1e-6,1e-8), py=n=>y+45+(hi-n)/range*(h-115);
   rect(g,x,y,w,h,C.card,20);
   for(let i=0;i<4;i++)rule(g,x+26,y+45+i*(h-115)/3,w-52,C.border,2);
-  rows.forEach((q,i)=>{const mid=x+(i+.5)*w/rows.length;const same=+q.open===+q.close;const col=same?C.yellow:+q.close>+q.open?C.teal:C.red;
-    g.strokeStyle=col;g.lineWidth=8;g.beginPath();g.moveTo(mid,py(+q.high));g.lineTo(mid,py(+q.low));g.stroke();
-    rect(g,mid-41,Math.min(py(+q.open),py(+q.close)),82,Math.max(6,Math.abs(py(+q.open)-py(+q.close))),col,4);
-    txt(g,q.period??'—',mid,y+h-24,34,C.muted,600,'center');});
+  const bw=Math.min(82,w/rows.length*.66);rows.forEach((q,i)=>{const mid=x+(i+.5)*w/rows.length;const same=+q.open===+q.close;const col=same?C.yellow:+q.close>+q.open?C.teal:C.red;
+    g.strokeStyle=col;g.lineWidth=Math.max(2.5,Math.min(8,bw*.16));g.beginPath();g.moveTo(mid,py(+q.high));g.lineTo(mid,py(+q.low));g.stroke();
+    rect(g,mid-bw/2,Math.min(py(+q.open),py(+q.close)),bw,Math.max(rows.length>6?3:6,Math.abs(py(+q.open)-py(+q.close))),col,4);
+    if(q.period)txt(g,q.period,mid,y+h-24,34,C.muted,600,'center');});
+  if(m.dir!=null){const Y=py(Math.min(hi,Math.max(lo,+m.price))),c=m.dir>0?C.teal:m.dir<0?C.red:C.yellow;g.save();g.setLineDash([10,9]);g.strokeStyle=c;g.lineWidth=3;g.beginPath();g.moveTo(x+20,Y);g.lineTo(x+w-20,Y);g.stroke();g.restore();}
   txt(g, num(hi),x+25,y+35,23,C.muted,500,'left',true);txt(g,num(lo),x+25,y+h-62,23,C.muted,500,'left',true);
 }
 function resultBlock(g,v,x,y,w,h){
@@ -79,12 +80,12 @@ export function councilPhone(g,s,phase='idle'){
   const v=visibleCouncil(s,phase), W=1170, H=2532;
   g.clearRect(0,0,W,H);rect(g,0,0,W,H,C.bg,150);
   rect(g,W/2-130,45,260,65,'#08080d',33);
-  txt(g,'03:07',110,98,42,C.paper,800);txt(g,'87%',W-95,98,40,C.paper,700,'right');
+  txt(g,v.screen?.dir!=null?new Date().toTimeString().slice(0,5):'03:07',110,98,42,C.paper,800);txt(g,'87%',W-95,98,40,C.paper,700,'right');
   heading(g,W,v,62,205);txt(g,phaseLabel(phase),62,325,70,C.paper,800);
   rule(g,62,365,W-124);
   topQuote(g,v,W,62,450);
   // 两根 K 线来自真实 fixture 的 4H 和 1D；禁止补出逐时序列。
-  candles(g,v.market,62,548,W-124,400);
+  candles(g,v.screen,62,548,W-124,400);
   txt(g,'会议记录',62,1024,48,C.paper,800);
   ROLES.forEach((r,i)=>roleCard(g,v,r,62,1070+i*266,W-124,244,true));
   if(v.level>=4)resultBlock(g,v,62,1878,W-124,560);
@@ -92,13 +93,13 @@ export function councilPhone(g,s,phase='idle'){
   rect(g,W/2-190,2480,380,12,C.paper,5);
 }
 export function councilMonitor(g,s,phase='idle'){
-  const W=1080,H=1920,v=visibleCouncil(s,phase);
+  const W=1080,H=1920,v=visibleCouncil(s,phase),m0=v.screen?.move5!=null;
   g.fillStyle=C.bg;g.fillRect(0,0,W,H);heading(g,W,v,54,86);
-  txt(g,'今晚的行情',54,184,58,C.paper,800);txt(g,phaseLabel(phase),W-54,186,37,C.yellow,700,'right');
+  txt(g,m0?'现在':'今晚的行情',54,184,58,C.paper,800);txt(g,phaseLabel(phase),W-54,186,37,C.yellow,700,'right');
   topQuote(g,v,W,54,280);
-  candles(g,v.market,54,395,W-108,720);
-  const m=v.market;
-  const stats=[['4 小时',pct(m?.change4h)],['1 天',pct(m?.change1d)],['买一',num(m?.bid)],['卖一',num(m?.ask)]];
+  candles(g,v.screen,54,395,W-108,720);
+  const m=v.screen;
+  const stats=[m?.move5!=null?['5 分钟',pct(m.move5)]:['4 小时',pct(m?.change4h)],m?.move24!=null?['24 小时',pct(m.move24)]:['1 天',pct(m?.change1d)],['买一',num(m?.bid)],['卖一',num(m?.ask)]];
   stats.forEach(([k,n],i)=>{const x=54+(i%2)*494,y=1162+Math.floor(i/2)*172;rect(g,x,y,478,155,C.card,16);txt(g,k,x+24,y+49,36,C.muted,600);txt(g,n,x+24,y+117,50,C.paper,700,'left',true);});
   rule(g,54,1518,W-108);
   txt(g,'看懂了再动。',54,1650,96,C.paper,800);

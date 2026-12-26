@@ -63,10 +63,14 @@ export async function scene(cv, opt = {}) {
     if(key===councilKey)return;
     if(snapshot?.runId!==introRun||p==='idle'){introRun=snapshot?.runId??null;introStart=null;cameraLast=null;cameraClock=null;cueMotion.fill(null);}
     councilPhase=p;councilSnapshot=snapshot;councilKey=key;
+    if(liveNow)snapshot=councilSnapshot={...(snapshot??{}),live:liveNow};
     councilLaptop(LG,snapshot,p,laptopActors);councilMonitor(MG,snapshot,p);counselRefreshPhone();
     ST.needsUpdate = MT.needsUpdate = PTX.needsUpdate = true;
-    councilProps?.setData(snapshot,p);
+    councilProps?.setData(snapshot?.runId||!liveNow?snapshot:null,p);
   };
+  // Live quotes only repaint the two screens; the meeting, the book and the camera never wait for them.
+  let liveNow=null,liveTurn=0;
+  const setLive=l=>{liveNow=l;const s={...(councilSnapshot??{}),live:l};if(liveTurn++%2===0||councilPhase==='idle'){councilMonitor(MG,s,councilPhase);MT.needsUpdate=true;}else{councilPhone(PG,s,councilPhase);PTX.needsUpdate=true;}};
   function councilWorld(t) {
     const q = Math.floor(t*12+1e-4)/12;
     const meeting = activeMeeting();
@@ -203,6 +207,8 @@ export async function scene(cv, opt = {}) {
       : councilPhase==='snapshot'?4.1+1.1*ss(t,0,10):Math.min(3.4,Math.max(0,t));
     const desired=f.camAt(cameraT);
     const wide=W/H>.90,focus=councilProps.focus();
+    // Night watch: while nobody is meeting, the camera sits where the big screen can be read.
+    if(liveNow&&councilPhase==='idle'){if(wide){desired.p.x+=3.2;desired.l.x+=3.9;desired.l.y+=2.1;desired.p.z+=3.0;}else{desired.p.x+=8.2;desired.l.x+=10.8;desired.l.y+=1.9;desired.p.z+=2.4;}}
     if(councilPhase==='snapshot'&&w.view.latest){
       // Snapshot remains on the original screens; the book is still the unopened notes.
       desired.p.copy(focus).add(new THREE.Vector3(wide?7:3.8,wide?10.5:10.3,wide?12:11));desired.l.copy(focus).add(new THREE.Vector3(wide?1.6:1.1,1.3,-2.4));desired.f=wide?44:39;desired.F=[.5,.48,.55,1];
@@ -263,5 +269,5 @@ export async function scene(cv, opt = {}) {
   };
   const draw = (t, c0 = t, o) => { if(council){drawCouncil(t,c0,o);return;} clk = c0; if (o) Object.assign(fx, o); const w = world(t), two = t >= T.FAST && t < T.GRAB - .45, c = f.camAt(t); pass(c, two ? .235 : 0, w, 0); if (two) pass(f.camAt(t, 1), -.235, w, 1); pU.map.value = RT[0].texture; pU.map2.value = RT[1].texture; pU.uTwo.value = two ? Math.min(1, (t - T.FAST) / .12) : 0; const im = t - T.RIP; pU.uImp.value = im >= 0 && im < .085 ? 1 : im >= .085 && im < .17 ? 2 : im >= .17 && im < .25 ? 1 : 0; pU.uFast.value = Math.max(im >= 0 ? 1 - ss(im, .2, .7) : 0, t > T.LEAP && t < T.LEAP + 1.2 ? .8 * ss(t, T.LEAP, T.LEAP + .15) * (1 - ss(t, T.LEAP + .7, T.LEAP + 1.2)) : 0, two ? .35 * ss(t, 20.4, 21.3) : 0); { const k = t - T.OFF; tmp.set(PH.w / 2, .2, -.9).applyMatrix4(pm).project(cam); const R = k < 0 || k > 1.05 ? 0 : k < .5 ? 2.3 * (1 - (1 - k / .5) ** 3) : 2.3 * (1 - ((k - .5) / .55) ** 2); pU.uStop.value.set(tmp.x * .5 + .5, tmp.y * .5 + .5, R, ss(t, T.OFF + .3, T.OFF + .5) * (1 - ss(t, T.DAWN + .5, T.DAWN + 2.0))); pU.uSepia.value = 0; } pU.uFr.value = Math.floor(t * 12) % 7; pU.uFoc.value.set(...c.F); pU.uDark.value = opt.rec ? 1 - ss(t, 0, .7) + ss(t, T.END - .7, T.END - .05) : 0; r.render(PS, PC); };
   const ray = new THREE.Raycaster(), hit = (x, y) => { ray.setFromCamera(new THREE.Vector2(x, y), cam); const h = ray.intersectObjects(who.filter(o => o.G.visible).map(o => o.m), false)[0]; return h ? who.findIndex(o => o.m === h.object) : -1; };
-  return { draw, size, hit, setCouncil, getActorAnchors, ...(council?{getPropAnchors:()=>councilProps.anchors(cam)}:{}), r, T, CUES: council?{T,BUY:[],CANCEL:[],L:[],RINGS:[],PEEL:[],TUGS:[]}:{T,BUY:f.BUY,CANCEL:f.CANCEL,L:f.landings,RINGS:f.RINGS,PEEL:f.PEEL,TUGS:f.TUGS}, dbg: { u, cam, sc, who, ...(council?{props:()=>({...councilProps.debug(),projectedEyePenGapPx:penEyeClearance()}),ambient:()=>councilAmbient.debug(),collision:()=>castDiagnostics}:{} ) } };
+  return { draw, size, hit, setCouncil, setLive, getActorAnchors, ...(council?{getPropAnchors:()=>councilProps.anchors(cam)}:{}), r, T, CUES: council?{T,BUY:[],CANCEL:[],L:[],RINGS:[],PEEL:[],TUGS:[]}:{T,BUY:f.BUY,CANCEL:f.CANCEL,L:f.landings,RINGS:f.RINGS,PEEL:f.PEEL,TUGS:f.TUGS}, dbg: { u, cam, sc, who, ...(council?{props:()=>({...councilProps.debug(),projectedEyePenGapPx:penEyeClearance()}),ambient:()=>councilAmbient.debug(),collision:()=>castDiagnostics}:{} ) } };
 }

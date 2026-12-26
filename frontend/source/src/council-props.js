@@ -58,7 +58,7 @@ function renderPaper(g,v,runs=[],part=0){
    if(any)rows.forEach((e,i)=>{const x=150+i*220,y=800;if(!e){label(g,'—',x,y,70,minor,800,'center');}else if(e.status==='REJECTED')CROSS(x,y,.82).forEach(p=>stroke(g,p,1,terracotta,17));else stroke(g,TICK(x,y,.82),1,GREEN,14);label(g,['单子','仓位','风险','最后一眼'][i],x,y+76,38,e?.status==='REJECTED'?terracotta:minor,800,'center');});
    else label(g,'没走到四道关那一步。',62,800,46,minor,700);
    rule(g,62,928,W-124,ink,4);
-   wrapped(g,WHY[r.reason]??'一单没下。',62,1020,W-124,58,2,ink,write);
+   wrapped(g,r.why??WHY[r.reason]??'一单没下。',62,1020,W-124,58,2,ink,write);
    label(g,'天亮了，散会。',W-62,H-70,42,terracotta,800,'right');
    return;
  }
@@ -87,8 +87,8 @@ function renderPaper(g,v,runs=[],part=0){
  if(m){
    rule(g,62,900,W-124,ink,4);
    label(g,m.symbol??'—',62,975,56,ink,900);label(g,Number(m.price).toLocaleString('en-US'),W-62,985,84,ink,900,'right',MONO);
-   label(g,'4 小时',62,1080,40,minor,700);label(g,percent(m.change4h),210,1080,44,ink,800);
-   label(g,'1 天',500,1080,40,minor,700);label(g,percent(m.change1d),600,1080,44,ink,800);
+   label(g,m.move5!=null?'5 分钟':'4 小时',62,1080,40,minor,700);label(g,percent(m.change4h),210,1080,44,ink,800);
+   label(g,m.move24!=null?'24 小时':'1 天',m.move24!=null?470:500,1080,40,minor,700);label(g,percent(m.change1d),m.move24!=null?640:600,1080,44,ink,800);
  }
 }
 export function createCouncilProps({THREE,scene,decals=null,lowPower=false,reducedMotion=false}){
