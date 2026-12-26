@@ -101,7 +101,7 @@ export async function scene(cv, opt = {}) {
       g.rotation.set(rx+nod+cue.nod,yaw, talking ? .068*beat : onMove&&track.air ? .16*Math.sin(introT*9+i):.015*Math.sin(clk+i));
       const k=(onMove?sizeAt(i,introT):.00315)*(talking?1.075:1), squash=talking?1+.03*beat:onMove?track.sq:1;
       g.scale.set(k/Math.sqrt(squash),k*squash,k);
-      const face=talking?(Math.floor(clk*7)%3===1?5:0):r.error?3:r.done?4:0;
+      const refused=councilProps.impact()!=null||w.view.events.some(e=>e.status==='REJECTED'&&e.seq<w.view.latest?.seq);const face=talking?(Math.floor(clk*7)%3===1?5:0):r.error?3:refused&&i===0?3:r.done?4:0;
       U.map.value=stx(i,face,0);U.uPeel.value.set(0,0,1,.7);U.uBend.value=0;U.uCurl.value=65;
       if(onMove&&introT<f.PEEL[i][1]+.02){const k0=cl((introT-f.PEEL[i][0])/(f.PEEL[i][1]-f.PEEL[i][0])),far=(o.w+o.h*.7)*.62;g.rotation.copy(eu);U.uCurl.value=0;U.uBend.value=9*ss(k0,0,.15)*(1-ss(k0,.2,.4));U.uPeel.value.set(mix(far,-o.w*.05,ss(k0,.18,.85)),mix(34,60,ss(k0,.18,.85)),i===2?-1:1,.8);}
 
@@ -211,9 +211,13 @@ export async function scene(cv, opt = {}) {
       if(resultShot){
         // Same physical book, overhead like a reader. First show the pencil and its writer, then settle.
         const done=councilPhase==='finished'&&w.view.result, detail=done?ss(t,35.3,39):1;
-        const p=focus.clone().add(new THREE.Vector3(wide?3.7:1.15,wide?11.8:11.0,wide?8.1:5.8));
-        const l=focus.clone().add(new THREE.Vector3(wide?.8:.25,0,wide?.15:.56));
-        desired.p.copy(p);desired.l.copy(l);if(done&&wide){desired.l.z+=.63;desired.l.x+=.15;}desired.f=wide?42:(done?34:34.5);desired.F=[.49,.49,.54,1];
+        // Each speaker gets a different seat in the room; the four gates are read from close above.
+        const shot=councilPhase==='B'?[[5.6,9.6,8.9],[1.5,.2,.1],41]:councilPhase==='C'?[[.6,9.4,8.2],[.15,.1,.35],40]:councilPhase==='validation'?[[1.5,9.6,5.6],[.35,0,.25],40]:[[3.7,11.8,8.1],[.8,0,.15],42];
+        const p=focus.clone().add(wide?new THREE.Vector3(...shot[0]):new THREE.Vector3(1.15,11.0,5.8));
+        const l=focus.clone().add(wide?new THREE.Vector3(...shot[1]):new THREE.Vector3(.25,0,.56));
+        desired.p.copy(p);desired.l.copy(l);if(done&&wide){desired.l.z+=.63;desired.l.x+=.15;}desired.f=wide?shot[2]:(done?34:34.5);
+        if(councilPhase==='validation'){const low=cl((Number(e.layer)-1)/3);desired.l.z+=.95*low;desired.p.z+=.55*low;desired.l.x+=.25*low;if(Number(e.layer)===4){desired.f+=wide?5:1.5;desired.l.z+=.35;}}
+        const im=councilProps.impact();if(im!=null)desired.f-=(wide?4:3)*(1-ss(im,.9,1.6));desired.F=[.49,.49,.54,1];
         if(councilProps.writer()?.turning){
           // Show the entire hinged leaf, including its high crest and the grounded original pen.
           desired.p.copy(focus).add(new THREE.Vector3(wide?3.5:1.7,wide?15.5:15.5,wide?12.4:11.4));
@@ -232,9 +236,12 @@ export async function scene(cv, opt = {}) {
       c={...desired,p:cameraLast.p.clone().lerp(desired.p,alpha),l:cameraLast.l.clone().lerp(desired.l,alpha),f:mix(cameraLast.f,desired.f,alpha)};
     }
     cameraLast=c;cameraClock=clk;
+    // The cross hits the paper: a short shake and two printed-impact frames. Nothing else in the film does this.
+    const im=councilProps.impact();
+    if(im!=null&&im<.42){const a=.16*(1-im/.42)**2,s=Math.floor(im*24);c={...c,p:c.p.clone().add(new THREE.Vector3(a*[1,-1,.7,-.6,.4,-.3][s%6],0,a*[-.8,1,-.7,.5,-.4,.2][s%6])),l:c.l.clone().add(new THREE.Vector3(a*[.8,-.9,.5,-.5,.3,-.2][s%6],0,0))};}
     pass(c,0,w,0);
     pU.map.value=RT[0].texture;pU.map2.value=RT[0].texture;
-    pU.uTwo.value=0;pU.uImp.value=0;pU.uFast.value=0;pU.uStop.value.set(0,0,0,0);pU.uSepia.value=0;
+    pU.uTwo.value=0;pU.uImp.value=im==null?0:im<.085?1:im<.17?2:0;pU.uFast.value=0;pU.uStop.value.set(0,0,0,0);pU.uSepia.value=0;
     pU.uFoc.value.set(...c.F);pU.uFr.value=Math.floor(clk*12)%7;pU.uDark.value=0;
     r.render(PS,PC);
   }

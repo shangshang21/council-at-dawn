@@ -31,7 +31,7 @@ body.offline .screen canvas{visibility:hidden}
 html.physical-scenery body:not([data-phase=idle]):not(.text-expanded) #live-note{position:absolute!important;clip-path:inset(50%);width:1px!important;height:1px!important;overflow:hidden!important;padding:0!important;border:0!important;opacity:0!important;pointer-events:none!important}
 html.physical-scenery body:not([data-phase=idle]) .cinema-caption{position:fixed;z-index:7;left:4.2vw;bottom:120px;max-width:min(650px,86vw);display:flex;align-items:baseline;gap:12px;padding:7px 12px 8px;background:linear-gradient(90deg,#1b1220df,#1b122077);border-left:2px solid #d7b875;border-radius:0 3px 3px 0;text-shadow:0 1px 3px #180e1d}
 #cinema-chapter{font-size:10px;letter-spacing:.06em;color:#efd59f;font-weight:700;flex-shrink:0}
-#cinema-line{font-size:12px;line-height:1.5;color:#fff5e5;font-weight:500;overflow-wrap:anywhere}
+#cinema-line{font-size:15px;line-height:1.5;color:#fff5e5;font-weight:500;overflow-wrap:anywhere}
 html.physical-scenery .vignette{background:linear-gradient(180deg,rgba(22,14,26,.55),transparent 14%),linear-gradient(0deg,rgba(22,14,26,.93),rgba(22,14,26,.20) 16%,transparent 30%)}
 html.physical-scenery .control{padding-top:8px;border-color:#967a7450}
 html.physical-scenery .control-head{margin-bottom:6px}
@@ -41,8 +41,7 @@ html.physical-scenery #start{min-width:105px;padding:8px 12px;font-size:16px;box
 html.physical-scenery .selector select{padding:7px 10px;font-size:12px;background:#211826ba}
 html.physical-scenery .steps{margin:7px 0 4px}
 html.physical-scenery .bubble{max-width:clamp(145px,18vw,230px);padding:7px 11px;border-radius:9px 12px 7px 9px}
-html.physical-scenery #bubble-text{font-size:15px}
-html.physical-scenery #bubble-code{display:none}
+html.physical-scenery #bubble-text{font-size:15px;white-space:nowrap}
 html.physical-scenery body[data-phase=finished] #cinema-line{font-weight:600}
 html.physical-scenery #read-record{color:#efd59f;border:1px solid #d7b87580;padding:5px 9px;border-radius:2px}
 @media(max-width:740px){
@@ -94,8 +93,6 @@ body.scene-reset .screen canvas{visibility:hidden}
  .mast{padding:max(14px,env(safe-area-inset-top)) 5vw;align-items:center;gap:8px}
  .brand-mark{width:30px;height:34px;font-size:24px;box-shadow:2px 2px 0 var(--gold)}
  .brand span:not(.dot){display:none}.brand h1{font-size:19px;margin:0}
- .mobile-safety{font-size:11px;line-height:1.4;letter-spacing:.02em;color:#e8d8bc;background:#1b1220d8;padding:5px 8px;border:1px solid #927b6a88;border-radius:16px;white-space:nowrap}
- body.offline .mobile-safety{border-color:#d08b72}
  .mast>.mast-right,.control>.footnote,.control .selector,.control #detail-toggle,.control-head>.kicker,.control>.steps{display:none}
  .intro{top:14%;width:84vw;left:5vw}.intro h2{font-size:clamp(34px,9vw,49px);line-height:1.04;margin:10px 0}.intro>p:last-child{font-size:12px;max-width:225px}
  .control,html.physical-scenery body[data-phase=finished] .control{bottom:max(9px,env(safe-area-inset-bottom));left:4vw;right:4vw;padding:4px 4px 0;background:transparent;border-top:1px solid #c6a68c4d}
@@ -126,7 +123,7 @@ body.scene-reset .screen canvas{visibility:hidden}
  .more-panel .mast-right{display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;color:#72584b}
  .more-panel .pill{color:#f7e6c4;background:#35272f;border:0;font-size:12px;padding:5px 8px}
  .more-panel #detail-toggle{display:flex;min-height:44px;font-size:14px;align-items:center;gap:8px;color:#5f3a31}
- .more-panel .footnote,.more-disclosure{font:400 12px/1.6 UI,sans-serif;color:#765e4c;margin:7px 0}
+ .more-panel .footnote{font:400 12px/1.6 UI,sans-serif;color:#765e4c;margin:7px 0}
  .details,.receipt{max-height:calc(100dvh - 150px);overflow:auto}
  .details .paper-head button,.receipt .paper-head button{min-width:44px;min-height:44px}
  .receipt .again{min-height:44px;align-items:center}
@@ -139,3 +136,10 @@ body.scene-reset .screen canvas{visibility:hidden}
  .more-panel:not([hidden]){padding:12px}
  .receipt-metrics strong{font-size:19px}
 }
+
+/* Sound is always one tap away, on every width. */
+.sound{margin-left:auto;margin-right:16px;font:700 13px/1.2 UI,sans-serif;color:#1b1220;background:#eac579;border:2px solid #1b1220;box-shadow:2px 2px 0 #1b1220,0 0 0 1px #eac579;padding:9px 13px;min-height:38px;cursor:pointer;white-space:nowrap}
+.sound[aria-pressed=true]{background:#1b1220d8;color:#eac579;box-shadow:0 0 0 1px #eac579}
+.sound:focus-visible{outline:3px solid #fff0c9;outline-offset:3px}
+.footnote a{color:inherit;text-underline-offset:3px}
+@media(max-width:740px){.sound{margin-right:0;min-height:44px;font-size:12px;padding:8px 11px}}

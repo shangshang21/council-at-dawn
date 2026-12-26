@@ -1,28 +1,27 @@
 # 凌晨决议 · Council at Dawn
 
-**一张夜桌，三个 Agent，一个按钮。** 把程序的会议过程变成一场有声音、有动作、可核验的交互漫画。
+**凌晨三点，三个小家伙在书桌上开会：买，还是不买。** 一个想买，一个不让，一个拿着笔。吵完还得过四道关，有一道没过，就是不买。
 
-[**打开作品展示页**](https://shangshang21.github.io/council-at-dawn/) · [开始交互回放](https://shangshang21.github.io/council-at-dawn/live.html?replay=1) · [完整有声短片](frontend/docs/media/council-film.mp4)
+[打开作品页](https://shangshang21.github.io/council-at-dawn/) · [直接看他们开会](https://shangshang21.github.io/council-at-dawn/live.html?replay=1) · [54 秒短片，开声音看](frontend/docs/media/council-film.mp4)
 
-[![凌晨决议·完整会议](frontend/docs/media/decision.jpg)](https://shangshang21.github.io/council-at-dawn/)
+[![没买。天亮了，散会。](frontend/docs/media/decision.jpg)](https://shangshang21.github.io/council-at-dawn/)
 
-| 角色的讨论 | 笔尖与墨迹同步 |
+| 第三道关，一个大红叉 | 四道关写在同一页上 |
 |---|---|
-| ![角色示意](frontend/docs/media/meeting.jpg) | ![笔记本书写](frontend/docs/media/writing.jpg) |
+| ![红叉落地的一瞬间](frontend/docs/media/impact.jpg) | ![四道关](frontend/docs/media/writing.jpg) |
 
-完整短片 69.67 秒，1280×800、24 FPS，1672 张独立 Metal 渲染帧。公开网页播放已运行的离线合成记录；本地演练则运行精简真实校验核心。两者不应混淆。
+## 怎么做的
 
-## 技术与表现
+- 场景是 three.js 实时画的：墨线、网点、套色错位，纸真的会翻，字跟着笔尖一个一个出来。
+- 本子上打的勾和叉也是笔画出来的。四道关共用一页，笔不离手往下走，只有没过的那一道会停一拍。
+- 画面跟着事件记录走：前一页写完、笔放下，才进下一步。界面上说的是人话，引擎原来的代号留在记录里，对照表在 `frontend/source/src/council-words.js`。
+- 声音由画面触发：笔碰到纸才有写字声，抬笔就停。来源见 [声音来源](SOUND-CREDITS.md)。
+- 短片 1440×900、24 帧，由同一个网页逐帧渲染，声轨也是同一套声音引擎算的。
+- 手机能看，也能只读文字；系统设了"减少动态效果"时，不晃镜头，不闪反白。
 
-- Three.js/WebGL 原场景、角色轨迹避让、真实纸面翻折、逐字墨迹与笔尖时间轨迹。
-- 由事件驱动导演机位与真实记录门控；前一页墨迹完成、笔归位后才进入下一阶段。
-- Python/FastAPI 精简离线 Stage 7.2 判定、确定性四层校验和独立演示 SQLite；不含真实行情、密钥、执行器。
-- 手机响应式布局、文字阅读、明确静帧降级，公开端同源静态回放，不调用模型或交易 API。
-- 有声短片使用 [Earshot](https://github.com/shangshang21/earshot) MCP 的 CC0 打击乐录音与原创非音乐拟音。见 [声音来源](SOUND-CREDITS.md)。
+## 说明和可验证范围
 
-## 可验证范围
-
-离线漫画演示。由三种**合成测试夹具**驱动：观察、风险拒绝、复核超时。没有真实行情、真实三模型调用、实盘、纸面执行器或收益承诺。角色形象只是漫画演绎。
+**不是交易工具，也不构成投资建议。** 页面里不重复这些话，都写在这里。这是一个离线漫画演示。由三种**合成测试夹具**驱动：观察、风险拒绝、复核超时。没有真实行情、真实三模型调用、实盘、纸面执行器或收益承诺。角色形象只是漫画演绎。
 
 - **公开网页**：只回放原 Stage 7.2 校验核心在离线夹具上的记录结果；没有 API 或后台运行。可在静态网页环境使用。
 - **本地演练**：隔离的精简 Python 程序实时运行同一套 Stage 7.2 会议判定核心、契约和四层校验的源码摘录；真实模型配置和执行器已移除。每次创建独立的空演示 SQLite，虚拟订单、成交均为零，余额为测试初值。该简化账本不等于原私有仓库完整运行环境。
@@ -47,7 +46,7 @@ python integration_server.py
 
 访问 `frontend/docs/index.html`（须通过静态 HTTP 服务，不要直接以 file:// 打开）。本地静态服务器示例：`python -m http.server 8080 --bind 127.0.0.1 --directory frontend/docs`，打开 `http://127.0.0.1:8080/?replay=1`。非回环域名固定使用记录回放，不会尝试调用任何交易或模型服务。
 
-重新构建前端：`cd frontend/source && npm ci && npm run build`。记录由本地验证生成，静态端只顺序展示记录，不模拟新的 AI 决策。
+重新构建前端：`cd frontend/source && npm ci && npm run build`。改了文案要重裁字体：`python3 tools/fonts.py 原字体目录`。记录由本地验证生成，静态端只顺序展示记录，不模拟新的 AI 决策。
 
 ## 范围
 

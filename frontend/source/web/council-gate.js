@@ -10,7 +10,7 @@ export function pageIsSettled({seq, phase, info, hasAnchors=true, requireVisible
     Number.isInteger(info?.inkCount)&&Number.isInteger(info?.inkTotal)&&info.inkTotal>0
     && info.inkCount===info.inkTotal&&info.inkProgress===1&&p?.contentSeq===seq
     && info.penContact===false&&info.pickingUp===false&&info.penResting===true
-    && p.penGrip==null
+    && (p.penGrip==null||info.penHeld===true)
   );
   return inkSettled&&!!info?.pageReady && info.paper?.seq===seq && !info.turning && !info.writing
     && (!requireVisible||info.paper.visible===true)
