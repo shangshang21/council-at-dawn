@@ -150,3 +150,10 @@ body.scene-reset .screen canvas{visibility:hidden}
 html.physical-scenery body:not([data-phase=idle]):not([data-phase=finished]) #watch{display:none}
 @media(max-width:740px){#watch{text-align:center;font-size:13px}}
 .now-mode .intro{display:none}
+#push{position:fixed;z-index:12;right:4vw;bottom:150px;display:flex;flex-direction:column;gap:12px}
+#push button{font:900 20px/1 Serif,serif;color:#1b1220;padding:15px 18px;min-width:132px;min-height:52px;border:2px solid #1b1220;box-shadow:4px 4px 0 #1b1220;cursor:pointer;display:flex;justify-content:space-between;gap:14px;touch-action:manipulation}
+#push .up{background:#85cfb7;transform:rotate(-1.5deg)}#push .down{background:#f0a2aa;transform:rotate(1.2deg)}
+#push button:active{translate:3px 3px;box-shadow:1px 1px 0 #1b1220}#push button:focus-visible{outline:3px solid #fff0c9;outline-offset:3px}
+#push .hit{animation:hit .32s ease-out}@keyframes hit{30%{scale:1.12}}
+@media(prefers-reduced-motion:reduce){#push .hit{animation:none}}
+@media(max-width:740px){#push{right:5vw;top:78px;bottom:auto;gap:9px}#push button{font-size:16px;min-width:104px;min-height:44px;padding:11px 12px;box-shadow:3px 3px 0 #1b1220}}

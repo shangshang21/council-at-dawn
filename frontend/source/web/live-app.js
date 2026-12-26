@@ -66,7 +66,7 @@ function clearRun(runId=null){
  renderKey='';S?.setCouncil?.(null,'idle');t=0;
 }
 function setConnected(v){
- const was=connected;connected=v;body.classList.toggle('offline',!v);text('#connection',v?(nowMode?'实时行情':recordedMode?'回放':'本地开会'):'连接中断');
+ const was=connected;connected=v;body.classList.toggle('offline',!v);text('#connection',v?(nowMode?(watch.sim?'模拟行情':'实时行情'):recordedMode?'回放':'本地开会'):'连接中断');
  if(!v){
    if(!was&&body.dataset.state==='offline')return;
    clockLastMs=null;body.classList.add('scene-reset');body.dataset.state='offline';text('#backend-status','连接中断 · 暂停回放');text('#replay-status','等连上再继续');
@@ -239,6 +239,7 @@ function draw(now){
 function resize(){if(!S)return;const a=Math.round(innerWidth*sceneDpr),b=Math.round(innerHeight*sceneDpr);const k=a+'x'+b;if(k!==sizeKey){sizeKey=k;S.size(a,b);renderKey=''}}
 let liveAt=0,liveRev=-1;
 function nightWatch(t){
+ watch.tick?.();
  watch.advance(visualReady()&&t>=eventUntil&&shownSeq?shownSeq:-1);watch.mark(complete);
  if(t-liveAt>450){liveAt=t;const l=watch.live();if(l&&l.rev!==liveRev&&S?.setLive){liveRev=l.rev;S.setLive(l);}if(!currentRun||complete){text('#watch',watch.watch());if(bootReady&&connected&&!requesting&&!$start.disabled&&watch.wake())void start();}else text('#watch','正在开会');}
 }
@@ -272,7 +273,8 @@ async function boot(){
  }catch(e){mode='静帧';text('#scene-mode',mode);body.dataset.renderMode=mode;S=null;root.classList.remove('ready','physical-scenery');$('#read-text').hidden=true;$('#read-record').hidden=true;body.classList.remove('scene-reset')}
  finally{bootReady=true;updateControls()}
 }
-if(nowMode){document.body.classList.add('now-mode');const w=document.createElement('p');w.id='watch';w.textContent='正在接行情';$('.control-row').before(w);$('.selector').hidden=true;}
+if(nowMode){document.body.classList.add('now-mode');const w=document.createElement('p');w.id='watch';w.textContent='正在接行情';$('.control-row').before(w);$('.selector').hidden=true;
+ if(watch.sim){const box=document.createElement('div');box.id='push';for(const [k,s,n] of [[1,'拉一把','↑'],[-1,'砸一下','↓']]){const b=document.createElement('button');b.type='button';b.className=k>0?'up':'down';b.innerHTML=s+' <span>'+n+'</span>';b.addEventListener('click',()=>{watch.push(k);sound.nudge(k);b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');});box.append(b);}document.body.append(box);}}
 if(recordedMode){document.body.classList.add('recorded-mode');$scenario.value='reject';}
 text('#live-call',idleNotice);
 boot();

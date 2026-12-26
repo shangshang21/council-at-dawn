@@ -53,10 +53,10 @@ export function createFoley(ctx,buffer,dest){
   }
   if(st.day>.12){const due=[[0,'bird2',.20,.55],[1.5,'bird1',.30,-.5],[3.3,'bird4',.34,.35],[6.4,'bird3',.26,-.6],[9.2,'bird5',.24,.5]];if(!birds.length)birds=due.map(([d,n,v,pan])=>({at:at+d,n,v,pan,done:false}));for(const b of birds)if(!b.done&&at>=b.at-.05){b.done=true;play(b.n,Math.max(at,b.at),b.v,{pan:b.pan});}}
  }
- return {frame,stop(){penUp(ctx.currentTime);}};
+ return {frame,nudge(k,t=ctx.currentTime+.01){play('buzz',t,.45,{pan:.4,rate:k>0?1.12:.86});play('put',t,.5,{rate:k>0?1.15:.8});},stop(){penUp(ctx.currentTime);}};
 }
 export function createSound(button){
- let ctx=null,foley=null,on=false,buffer=null;const trace=window.__trace;
+ let ctx=null,foley=null,on=false,buffer=null;const trace=window.__trace;let seen=0;
  const label=s=>{if(button)button.textContent='声音 · '+s;};
  async function set(v){
   if(v&&!ctx){label('取');try{ctx=new (window.AudioContext||window.webkitAudioContext)();void ctx.resume();const raw=await (await fetch('sound/foley.m4a')).arrayBuffer();buffer=await new Promise((r,j)=>ctx.decodeAudioData(raw,r,j));foley=createFoley(ctx,buffer,ctx.destination);}catch{ctx=null;label('没取到');button?.setAttribute('aria-pressed','false');return;}}
@@ -64,12 +64,12 @@ export function createSound(button){
  }
  button?.addEventListener('click',()=>void set(!on));
  document.addEventListener('visibilitychange',()=>{if(ctx&&on)void(document.hidden?ctx.suspend():ctx.resume());});
- return {frame(clk,st){if(trace)trace.push([clk,JSON.parse(JSON.stringify(st))]);if(on&&foley&&ctx.state==='running')foley.frame(ctx.currentTime+.012,st);},set,get on(){return on;}};
+ return {nudge(k){if(trace)trace.push([seen,{nudge:k}]);if(on&&foley)foley.nudge(k);},frame(clk,st){seen=clk;if(trace)trace.push([clk,JSON.parse(JSON.stringify(st))]);if(on&&foley&&ctx.state==='running')foley.frame(ctx.currentTime+.012,st);},set,get on(){return on;}};
 }
 // Used by the film renderer: same cues, rendered faster than real time.
 export async function renderFoley(trace,seconds,t0=0){
  const C=new OfflineAudioContext(2,Math.ceil(seconds*48000),48000);const b=await C.decodeAudioData(await(await fetch('sound/foley.m4a')).arrayBuffer());
  const f=createFoley(C,b,C.destination);
- for(const [t,st] of trace)f.frame(t-t0,st);
+ for(const [t,st] of trace)st.nudge?f.nudge(st.nudge,t-t0):f.frame(t-t0,st);
  return C.startRendering();
 }

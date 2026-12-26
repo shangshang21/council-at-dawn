@@ -205,10 +205,10 @@ export async function scene(cv, opt = {}) {
     const cameraT=w.meeting
       ? w.intro<1?5.2+7.4*ss(w.intro,0,1):t>=35.2&&councilPhase==='finished'?Math.min(37.2,t):12.2+.95*ss(t,11,23)
       : councilPhase==='snapshot'?4.1+1.1*ss(t,0,10):Math.min(3.4,Math.max(0,t));
-    const desired=f.camAt(cameraT);
+    const desired=f.camAt(liveNow&&councilPhase==='idle'?0:cameraT);
     const wide=W/H>.90,focus=councilProps.focus();
     // Night watch: while nobody is meeting, the camera sits where the big screen can be read.
-    if(liveNow&&councilPhase==='idle'){if(wide){desired.p.x+=3.2;desired.l.x+=3.9;desired.l.y+=2.1;desired.p.z+=3.0;}else{desired.p.x+=8.2;desired.l.x+=10.8;desired.l.y+=1.9;desired.p.z+=2.4;}}
+    if(liveNow&&councilPhase==='idle'){if(wide){desired.p.x+=2.8;desired.l.x+=3.1;desired.l.y+=2.5;desired.f-=6.5;}else{desired.f-=9;desired.l.y+=.7;desired.p.x+=8.2;desired.l.x+=10.8;desired.l.y+=1.9;desired.p.z+=2.4;}}
     if(councilPhase==='snapshot'&&w.view.latest){
       // Snapshot remains on the original screens; the book is still the unopened notes.
       desired.p.copy(focus).add(new THREE.Vector3(wide?7:3.8,wide?10.5:10.3,wide?12:11));desired.l.copy(focus).add(new THREE.Vector3(wide?1.6:1.1,1.3,-2.4));desired.f=wide?44:39;desired.F=[.5,.48,.55,1];
