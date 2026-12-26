@@ -1,0 +1,287 @@
+import {councilFetch,recordedMode} from './council-transport.js';
+import {scene} from '../src/main.js';
+import {pageIsSettled, pageNeedsVisible, shouldRenderEventFrame, advanceSceneClock} from './council-gate.js';
+const $=s=>document.querySelector(s), root=document.documentElement, body=document.body;
+const idleNotice=recordedMode?'请选择一个预先核验的离线场景。公开网页仅回放固定校验记录，不运行后台，也不调用模型。':'请选择一个离线演练情境。运行独立 Stage 7.2 校验核心，数据与角色回复为测试夹具。';
+const $start=$('#start'), $scenario=$('#scenario'), $receipt=$('#receipt'), $details=$('#details'), $bubble=$('#bubble');
+const mobileUI=matchMedia('(max-width:740px)'), $more=$('#more-panel'), $moreToggle=$('#more-toggle');
+const Q=new URLSearchParams(location.search), bounded=(n,a,b)=>Math.min(b,Math.max(a,n));
+const eventFrames=Q.get('frames')==='event', manualReview=Q.get('review')==='1';let stepRequested=false;
+const perfDpr=Q.has('dpr')?bounded(Number(Q.get('dpr'))||1,.25,1.5):null, perfFps=Q.has('fps')?bounded(Number(Q.get('fps'))||30,1,30):null;
+const motion=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const chapter={
+ idle:['00','PROLOGUE / 序幕','凌晨，灯还亮着'],
+ snapshot:['01','SNAPSHOT / 快照','今晚的市场'],
+ A:['02','ANALYSIS / 分析','先看看材料'],
+ B:['03','REVIEW / 复核','等等，再算一遍'],
+ C:['04','ADJUDICATION / 裁决','把意见摆在桌上'],
+ validation:['05','VALIDATION / 校验','逐项核对'],
+ finished:['06','RECORD / 记录','天亮，会议结束'],
+ error:['!','INTERRUPTED / 中断','会议暂停']
+};
+const aliases={A:'DeepSeek 形象 · 分析员',B:'Codex 形象 · 复核员',C:'Claude 形象 · 裁决员'};
+const phrases={
+ A_MARKET_HOLD:'证据还不够。先观察。',
+ A_MARKET_CANDIDATE:'收到候选提案。请先复核。',
+ B_RISK_REJECT:'风险超限。这份提案不能通过。',
+ C_FINAL_OPEN:'收到 OPEN 请求。仍须程序校验。',
+ DEEPSEEK_TIMEOUT:'这次复核没有成功返回。',
+ RISK_REVIEW_REJECTED:'风险硬拒不能被后续意见覆盖。',
+ FIXED_HOLD_OBSERVATION:'证据不足，保持观察。'
+};
+let S=null, mode='静帧示意 · 实况另见稿签', frameTime=0, t=0, currentRun=null, backend=null, presented=[], shownSeq=0, phase='idle', connected=false, requesting=false, complete=false, closing=false, eventAt=0, eventUntil=0, epoch=0, pollBusy=false, nextPoll=0, lastDraw=0, renderKey='', startTime=0, lastPulse=0, sizeKey='', toastTimer=null;
+let firstPoll=true, skipExisting=false, bootReady=false, renderedSeq=0, renderedPhase='idle', propInfo=null, settledSeq=-1, sceneClock=0, clockLastMs=null, stageClock=0;
+let sceneDpr=perfDpr??Math.min(devicePixelRatio||1, matchMedia('(max-width:740px)').matches?1.2:1), drawn=0, frameSum=0, frameN=0;
+const phaseFor=e=>e.role||e.phase;
+const dur=e=>motion?300:e.phase==='snapshot'?2800:e.phase.endsWith('_start')?1350:e.phase.endsWith('_result')?1900:e.phase.endsWith('_error')?1900:e.phase==='validation'?1100:e.phase==='finished'?5500:1100;
+const format=n=>{const q=Number(n);return Number.isFinite(q)?q.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2}):'—'};
+const text=(id,s)=>{$(id).textContent=s??''};
+function toast(s){const el=$('#toast');el.textContent=s;el.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.hidden=true,3200)}
+// Same actual controls move to the compact mobile drawer; never create duplicate
+// selects or shadow state. Returning to desktop restores their original positions.
+const compactItems=[['.selector','#more-options'],['.mast-right','#more-status'],['#detail-toggle','#more-details'],['.control>.footnote','#more-explainer']].map(([selector,target])=>{
+ const node=$(selector), marker=document.createComment('desktop '+selector);
+ node.before(marker);return {node,marker,target:$(target)};
+});
+function closeMore(restore=false){
+ $more.hidden=true;$moreToggle.setAttribute('aria-expanded','false');
+ if(restore&&mobileUI.matches)$moreToggle.focus();
+}
+function openMore(){
+ if(!mobileUI.matches)return;
+ $details.hidden=true;$('#detail-toggle').setAttribute('aria-expanded','false');
+ $more.hidden=false;$moreToggle.setAttribute('aria-expanded','true');$('#more-close').focus();
+}
+function layoutControls(){
+ closeMore();
+ for(const {node,marker,target} of compactItems)if(mobileUI.matches)target.append(node);else marker.after(node);
+ body.classList.toggle('compact-mobile',mobileUI.matches);updateControls();
+}
+function clearReceipt(){
+ complete=false;closing=false;body.dataset.complete='false';$receipt.hidden=true;$('#read-record').hidden=true;
+ for(const id of ['#receipt-outcome','#receipt-orders','#receipt-fills','#receipt-balance','#receipt-reason'])text(id,'—');
+ $('#receipt-validations').replaceChildren();
+}
+function clearRun(runId=null){
+ body.classList.add('scene-reset');closeMore();
+ clockLastMs=null;currentRun=runId;skipExisting=false;stepRequested=false;renderedSeq=0;settledSeq=-1;propInfo=null;body.classList.remove('text-expanded');$('#read-text').setAttribute('aria-expanded','false');$('#read-text').textContent='读文字';$details.hidden=true;$('#detail-toggle').setAttribute('aria-expanded','false');renderedPhase='idle';backend=null;presented=[];shownSeq=0;phase='idle';eventAt=eventUntil=0;startTime=performance.now();
+ clearReceipt();$bubble.hidden=true;$('#events').replaceChildren();$('#market').hidden=true;$('#current-code').textContent='';text('#live-call',idleNotice);text('#phase',chapter.idle[2]);text('#ch-num',chapter.idle[0]);text('#ch-label',chapter.idle[1]);
+ text('#run-ref',runId?'编号 '+runId.slice(0,8):'尚未开会');
+ text('#replay-status','尚无事件');body.dataset.runId=runId||'';body.dataset.phase='idle';body.dataset.state='idle';body.dataset.renderMode=mode;
+ document.querySelectorAll('.steps li').forEach(el=>el.className='');
+ renderKey='';S?.setCouncil?.(null,'idle');t=0;
+}
+function setConnected(v){
+ const was=connected;connected=v;body.classList.toggle('offline',!v);text('#connection',v?(recordedMode?'记录回放':'本地回环'):'连接中断');
+ if(!v){
+   if(!was&&body.dataset.state==='offline')return;
+   clockLastMs=null;body.classList.add('scene-reset');body.dataset.state='offline';text('#backend-status','连接中断 · 暂停回放');text('#replay-status','旧状态不作当前结果');
+   clearReceipt();$bubble.hidden=true;$('#market').hidden=true;text('#live-call','连接中断。暂停在最后一个已确认工位，旧记录不代表当前状态。');text('#cinema-chapter','连接中断');text('#cinema-line','暂停演绎 · 旧记录不代表当前状态');propInfo=null;settledSeq=-1;S?.setCouncil?.(null,'idle');renderKey='';
+ }else if(!was && presented.length){
+ const e=presented.at(-1),m=backend?.market;text('#cinema-chapter',chapter[phase]?.[0]+' / '+chapter[phase]?.[2]);text('#cinema-line',e.text);text('#live-call',e.text);text('#current-code',e.code||'');
+ if(m&&presented.some(x=>x.phase==='snapshot')){$('#market').hidden=false;text('#market-symbol',m.symbol);text('#market-price',format(m.price));text('#market-change','4H '+(Number(m.change4h)>=0?'+':'')+format(m.change4h)+'%');}
+ if(e.role){$bubble.hidden=false;$bubble.dataset.anchor='false';$bubble.dataset.role=e.role;text('#bubble-role',aliases[e.role]+' · 测试替身');text('#bubble-text',phrases[e.code]||(e.phase.endsWith('_start')?'等待本轮回复…':e.text));text('#bubble-code',e.code||'');}
+ eventAt=performance.now();eventUntil=eventAt+(manualReview?0:dur(e));settledSeq=-1;propInfo=null;renderKey='';
+ }
+}
+function realPageReady(visible=phase){const requiresPage=pageNeedsVisible(presented.at(-1));return pageIsSettled({seq:shownSeq,phase:visible,info:propInfo,hasAnchors:!!S?.getPropAnchors,requireVisible:requiresPage,requireInk:requiresPage});}
+function visualReady(){return !S||(settledSeq===shownSeq&&renderedSeq===shownSeq&&realPageReady());}
+function updateControls(){
+ const replaying=!!(currentRun&&!skipExisting&&!complete&&(['completed','error'].includes(backend?.state))&&!(backend?.state==='error'&&phase==='error'&&visualReady()&&shownSeq===backend.events.length));
+ const busy=requesting||!!(currentRun&&!backend)||backend?.state==='running'||replaying;
+ $start.disabled=!bootReady||!connected||busy;
+ $scenario.disabled=!bootReady||!connected||busy;
+ $start.innerHTML=requesting?'正在开会 <span>⋯</span>':backend?.state==='running'?'会议进行中 <span>⋯</span>':replaying?'回放记录 <span>⋯</span>':recordedMode?'回放 <span>→</span>':'开会 <span>→</span>';
+ const physical=root.classList.contains('physical-scenery'), cleanMobile=mobileUI.matches;
+ $('#read-text').hidden=cleanMobile?shownSeq===0:!physical;
+ const recordAvailable=complete&&connected&&phase==='finished'&&!!backend?.result&&shownSeq===backend.events.length&&visualReady();
+ $('#read-record').hidden=!(recordAvailable&&(cleanMobile||physical||$receipt.hidden));
+ text('#mobile-progress',!connected?(bootReady?'连接中断':'准备开会'):requesting?'正在开会':complete&&phase==='finished'?'会议已结束':phase==='finished'?'整理记录':phase==='error'?'会议暂停':phase==='idle'?'准备开会':chapter[phase]?.[2]||'会议中');
+ if(manualReview)$('#review-next').disabled=!bootReady||!connected||!backend?.runId||complete||skipExisting||shownSeq>=backend.events.length||!visualReady();
+}
+function updateBackendStatus(){
+ if(!connected)return;
+ const st=backend?.state||'idle';
+ text('#backend-status',recordedMode?(st==='completed'?'离线记录已就绪':st==='error'?'记录异常':'等待回放'):(st==='running'?'本地校验运行中':st==='completed'?'本地校验已完成':st==='error'?'本地校验中断':'等待启动'));
+ const n=backend?.events?.length||0;
+ text('#replay-status',n?('画面记录 '+shownSeq+' / '+n):'尚无事件');
+ body.dataset.state=st;if(skipExisting)text('#replay-status','上次会议已结束 · 可重新开会');updateControls();
+}
+function updateStage(e){
+ phase=phaseFor(e); if(!chapter[phase]) phase='error';
+ body.dataset.phase=phase;
+ const [num,label,title]=chapter[phase];text('#ch-num',num);text('#ch-label',label);text('#phase',title);
+ text('#live-call',e.text);text('#current-code',e.code||'');text('#cinema-chapter',num+' / '+title);text('#cinema-line',e.text);settledSeq=-1;
+ const m=backend?.market;
+ if(m&&presented.some(x=>x.phase==='snapshot')){
+   $('#market').hidden=false;text('#market-symbol',m.symbol);text('#market-price',format(m.price));text('#market-change','4H '+(Number(m.change4h)>=0?'+':'')+format(m.change4h)+'%');
+ }else $('#market').hidden=true;
+ const b=e.role;
+ $bubble.hidden=!b;
+ if(b){$bubble.dataset.anchor='false';$bubble.dataset.role=b;text('#bubble-role',aliases[b]+' · 测试替身');text('#bubble-text',phrases[e.code]||(e.phase.endsWith('_start')?'等待本轮回复…':e.text));text('#bubble-code',e.code||'');$bubble.style.left='63%';$bubble.style.top='49%'}
+ const stages=['snapshot','A','B','C','validation','finished'], active=stages.indexOf(phase), ever=new Set(presented.map(phaseFor));
+ document.querySelectorAll('.steps li').forEach(el=>{
+  const p=el.dataset.phase,i=stages.indexOf(p);
+  el.className=p===phase?'active':ever.has(p)?'done':i<active?'skipped':'';
+ });
+ const li=document.createElement('li');li.dataset.seq=e.seq;li.dataset.phase=e.phase;li.dataset.role=e.role||'';li.setAttribute('data-testid','event');
+ const header=document.createElement('b');header.textContent=String(e.seq).padStart(2,'0')+' · '+(e.role?aliases[e.role]:chapter[phase][2]);li.append(header,document.createTextNode(e.text));if(e.code){const s=document.createElement('small');s.textContent=e.code;li.append(s)}$('#events').append(li);
+ updateBackendStatus();renderKey='';
+}
+function revealReceipt(){
+ if(complete||!connected||backend?.state!=='completed'||phase!=='finished'||!backend.result||shownSeq!==backend.events.length||!visualReady())return;
+ const r=backend.result;complete=true;closing=false;
+ const outcome={HOLD:'保持观察',REJECTED:'提案已拒绝',ACCEPTED:'校验通过，未执行'}[r.outcome]||r.outcome||'未确定';
+ text('#receipt-outcome',outcome);text('#receipt-reason',(r.reason?String(r.reason)+' · ':'')+'最终程序结论：'+(r.decision||'未确认')+'。没有真实交易，也未调用纸面执行器。');
+ text('#receipt-orders',String(r.orders??'—'));text('#receipt-fills',String(r.fills??'—'));text('#receipt-balance',format(r.balance));
+ const rows=$('#receipt-validations');rows.replaceChildren();
+ const names=['结构契约','状态与动作','风险可行域','执行前复核'];
+ for(let i=1;i<=4;i++){
+   const v=(r.validation||[]).find(x=>Number(x.layer)===i),li=document.createElement('li'),b=document.createElement('b'),s=document.createElement('small');b.textContent='L'+i+' '+names[i-1];s.textContent=v?String(v.status)+' · '+String(v.reason||''):'未运行；没有结果';li.append(b,s);rows.append(li)
+ }
+ const physical=root.classList.contains('physical-scenery');$receipt.hidden=physical||mobileUI.matches;body.dataset.complete='true';$bubble.hidden=true;updateControls();renderKey='';
+}
+function ingest(s,allowNew=true){
+ if(!s||!Array.isArray(s.events)||!['idle','running','completed','error'].includes(s.state)||!Number.isInteger(s.revision))throw Error('Invalid state');
+ if(s.runId!==currentRun){if(!allowNew)return;clearRun(s.runId)}
+ if(backend&&s.revision<backend.revision)return;
+ // Sequence, snapshot identity and final result are bound to the same run.
+ if(s.events.some((e,i)=>e.seq!==i+1))throw Error('Invalid event sequence');
+ backend=s;
+ if(firstPoll && s.runId && ['completed','error'].includes(s.state)){skipExisting=true;complete=true;text('#run-ref','上次会议已结束');}
+ firstPoll=false;setConnected(true);updateBackendStatus();
+ if(!s.runId){body.dataset.phase='idle';updateControls()}
+}
+async function poll(){
+ if(pollBusy||requesting)return;pollBusy=true;const token=epoch;
+ try{const r=await councilFetch('/api/council/status',{cache:'no-store',signal:AbortSignal.timeout(3000)});if(!r.ok)throw Error('HTTP '+r.status);const s=await r.json();if(token===epoch&&!requesting)ingest(s)}
+ catch(e){if(token===epoch&&!requesting){setConnected(false);updateControls()}}
+ finally{pollBusy=false}
+}
+async function start(){
+ if(requesting||!connected||$start.disabled)return;
+ const current=$scenario.value;epoch++;requesting=true;clearRun();body.dataset.complete='false';updateControls();
+ text('#connection',recordedMode?'读取记录':'正在启动');
+ try{
+ const r=await councilFetch('/api/council/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({scenario:current}),signal:AbortSignal.timeout(6000)});
+ if(!r.ok)throw Error('HTTP '+r.status);
+ const s=await r.json();if(!s.runId)throw Error('未收到会议编号');clearRun(s.runId);
+ }catch(e){toast(recordedMode?'未能读取离线记录。':'未能启动新会议，请确认本地后台。');setConnected(false)}
+ finally{requesting=false;nextPoll=0;updateControls();void poll()}
+}
+function director(now){
+ if(!bootReady||document.hidden||!connected||!backend||!backend.runId||skipExisting)return;
+ if(shownSeq===0&&backend.events.length&&now-startTime<900)return;
+ if((!manualReview||stepRequested)&&now>=eventUntil&&visualReady()&&shownSeq<backend.events.length){
+  stepRequested=false;
+  const e=backend.events[shownSeq];presented.push(e);shownSeq=e.seq;eventAt=now;eventUntil=now+(manualReview?1200:dur(e));updateStage(e);
+ }
+ if(now>=eventUntil&&visualReady()&&shownSeq===backend.events.length){
+  if(backend.state==='completed'&&phase==='finished')revealReceipt();
+  else if(backend.state==='error'){phase='error';body.dataset.phase='error';body.dataset.complete='false';clearReceipt();updateControls()}
+ }
+}
+function sceneSnapshot(){
+ if(!connected)return null;
+ if(!backend||!currentRun||skipExisting)return null;
+ const visible=presented.slice(),hasMarket=visible.some(e=>e.phase==='snapshot'),hasFinal=phase==='finished'&&backend.state==='completed'&&visible.some(e=>e.phase==='finished');
+ return {...backend,events:visible,market:hasMarket?backend.market:null,result:hasFinal?backend.result:null};
+}
+const range={idle:[0,2.8],snapshot:[0,3.3],A:[10.8,13.6],B:[13.6,17.5],C:[14,18.5],validation:[14,18],finished:[35.2,41.9],error:[0,2]};
+function useFallback(reason){
+ if(!S)return;
+ mode='静帧示意 · 实况另见稿签';text('#scene-mode',mode);root.classList.remove('ready','physical-scenery');
+ $('#read-text').hidden=true;$('#read-record').hidden=true;
+ if(complete&&connected&&!mobileUI.matches)$receipt.hidden=false;
+ body.dataset.renderMode=mode;body.classList.remove('scene-reset');S=null;propInfo=null;settledSeq=-1;
+ if(reason)toast(reason);updateControls();
+}
+function draw(now){
+ if(!S)return;
+ if(S.r?.getContext?.().isContextLost?.()){useFallback('三维画面暂不可用，保留本轮真实文字记录。');return;}
+ sceneClock=advanceSceneClock(sceneClock,clockLastMs,now,perfFps??30);clockLastMs=now;
+
+ const visible=connected?phase:'idle';
+ const key=[currentRun,shownSeq,visible,complete,connected].join('|');
+ const changed=key!==renderKey;
+ if(changed){renderKey=key;stageClock=sceneClock;S.setCouncil?.(sceneSnapshot(),visible)}
+ const ar=range[visible]||range.idle, k=visible==='idle'?Math.min(1,(now-startTime)/2800):Math.max(0,Math.min(1,(now-eventAt)/Math.max(1500,eventUntil-eventAt)));
+ const target=ar[0]+(ar[1]-ar[0])*(motion?(visible==='finished'?.92:.5):k);
+ t=target;
+ const clk=sceneClock;
+ const before=performance.now();
+ S.draw(t,clk);if(connected)body.classList.remove('scene-reset');const a=connected?S.getPropAnchors?.():null;propInfo=a?{...a,props:S.dbg?.props?.()||null,ambient:S.dbg?.ambient?.()||null}:null;
+ // A frame only settles after the physical page for this exact event has
+ // finished moving AND writing. A final record additionally needs receiptReady.
+ // Retain the previous renderedSeq through a disconnect, but invalidate
+ // settlement so that reconnection cannot skip the re-rendered current page.
+ const currentPageReady=connected&&realPageReady(visible);
+ if(!currentPageReady&&settledSeq===shownSeq)settledSeq=-1;
+ // Never call an out-of-view or unfinished sheet rendered. If a device cannot
+ // produce a usable view after many actual animation ticks, show the explicitly
+ //-labelled text fallback instead of blocking the meeting or faking a pass.
+ if(connected&&shownSeq>0&&!currentPageReady&&sceneClock-stageClock>16){useFallback('三维笔记本未能稳定入镜，切换为中性静帧和本轮真实文字。');return;}
+
+ if(connected&&settledSeq!==shownSeq&&currentPageReady){
+  if(eventFrames){try{S.r.getContext().finish()}catch{}}
+  renderedSeq=shownSeq;renderedPhase=visible;settledSeq=shownSeq;
+  if(!manualReview)eventUntil=Math.max(eventUntil,performance.now()+(motion?80:pageNeedsVisible(presented.at(-1))?900:300));
+  updateControls();
+ }
+ frameSum+=performance.now()-before;frameN++;
+ if(frameN>=25){const avg=frameSum/frameN;frameN=frameSum=0;if(!perfDpr&&avg>65&&sceneDpr>.6){sceneDpr=Math.max(.6,sceneDpr-.2);resize()}}
+ if(!$bubble.hidden&&S.getActorAnchors){
+  const a=S.getActorAnchors()?.[$bubble.dataset.role], mobile=innerWidth<741;
+  const anchored=!!(a?.visible&&a.x>.02&&a.x<.98&&a.y>.04&&a.y<.96);$bubble.dataset.anchor=String(anchored);
+  if(anchored){
+    let x=a.x*innerWidth,y=a.y*innerHeight;
+    const w=$bubble.offsetWidth,h=$bubble.offsetHeight;
+    x=bounded(x,w/2+12,innerWidth-w/2-12);
+    y=Math.min(innerHeight*(mobile?.70:.76),Math.max(innerHeight*(mobile?.39:.25)+h*.35,y));
+    $bubble.style.left=x+'px';$bubble.style.top=y+'px';
+  }
+ }
+}
+function resize(){if(!S)return;const a=Math.round(innerWidth*sceneDpr),b=Math.round(innerHeight*sceneDpr);const k=a+'x'+b;if(k!==sizeKey){sizeKey=k;S.size(a,b);renderKey=''}}
+function frame(now){
+ requestAnimationFrame(frame);if(now>=nextPoll){nextPoll=now+420;void poll()}director(now);
+ // Cap at 30fps and adapt resolution to actual renderer cost.
+ const dirty=renderKey!==[currentRun,shownSeq,connected?phase:'idle',complete,connected].join('|');
+ if(S&&(now-lastDraw>1000/(perfFps??30)||dirty)&&(!document.hidden||drawn===0)&&shouldRenderEventFrame({eventFrames,dirty,connected,settledSeq,shownSeq,visualTail:phase==='finished'&&!complete&&!motion})){lastDraw=now;drawn++;try{draw(now)}catch(e){useFallback('三维画面暂不可用，保留本轮真实文字记录。')}}
+}
+if(manualReview){$('#review-next').hidden=false;$('#review-next').addEventListener('click',()=>{if(connected&&visualReady()&&!$('#review-next').disabled){stepRequested=true;eventUntil=0}});}
+$start.addEventListener('click',start);
+$('#read-text').addEventListener('click',()=>{const open=body.classList.toggle('text-expanded');$('#read-text').setAttribute('aria-expanded',String(open));$('#read-text').textContent=open?'收起文字':'读文字'});
+$('#read-record').addEventListener('click',()=>{if(complete&&connected&&phase==='finished'&&backend?.result&&visualReady()){$receipt.hidden=false;closeMore();$('#close-receipt').focus();updateControls();}});
+$('#again').addEventListener('click',()=>{$receipt.hidden=true;closing=true;updateControls();(mobileUI.matches?$start:$scenario).focus()});
+$('#close-receipt').addEventListener('click',()=>{$receipt.hidden=true;closing=true;updateControls();$('#read-record').focus()});
+$('#detail-toggle').addEventListener('click',()=>{$details.hidden=!$details.hidden;$('#detail-toggle').setAttribute('aria-expanded',String(!$details.hidden));if(mobileUI.matches&&!$details.hidden){closeMore();$('#close-detail').focus()}});
+$('#close-detail').addEventListener('click',()=>{$details.hidden=true;$('#detail-toggle').setAttribute('aria-expanded','false');if(mobileUI.matches)$moreToggle.focus()});
+$moreToggle.addEventListener('click',()=>{$more.hidden?openMore():closeMore(true)});
+$('#more-close').addEventListener('click',()=>closeMore(true));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$more.hidden){e.preventDefault();closeMore(true)}});
+mobileUI.addEventListener('change',layoutControls);layoutControls();
+addEventListener('resize',resize);document.addEventListener('visibilitychange',()=>{clockLastMs=null;});
+window.__council={get progress(){return{runId:currentRun,phase,revision:backend?.revision??0,shownSeq,backendState:backend?.state??'idle',connected,mode,complete,renderedSeq,renderedPhase,settledSeq,sceneEvidence:propInfo?{...propInfo,drawn}:null}},get sceneEvidence(){return propInfo?{...propInfo,drawn}:null},get renderedSeq(){return renderedSeq},get renderedPhase(){return renderedPhase},get runId(){return currentRun},get phase(){return phase},get revision(){return backend?.revision??0},get shownSeq(){return shownSeq},get backendState(){return backend?.state??'idle'},get connected(){return connected},get mode(){return mode},get complete(){return complete}};
+async function boot(){
+ clearRun();startTime=performance.now();updateControls();requestAnimationFrame(frame);
+ try{
+  await Promise.all(['400 20px UI','700 20px UI','900 20px UI','900 40px Serif'].map(f=>document.fonts.load(f,'凌晨三个市场')));
+  if(new URLSearchParams(location.search).has('flat'))throw Error('static selected');
+  S=await scene($('#c'),{aa:1,small:true,council:true,lowPower:!!perfDpr&&perfDpr<.7,reducedMotion:motion});
+  resize();S.setCouncil?.(sceneSnapshot(),phase);S.draw(0,0);mode=eventFrames?'实时 WebGL · 低负载事件帧':'实时 WebGL';text('#scene-mode',mode);body.dataset.renderMode=mode;root.classList.add('ready');if(S.getPropAnchors){root.classList.add('physical-scenery');$('#read-text').hidden=false;}
+ }catch(e){mode='静帧示意 · 实况另见稿签';text('#scene-mode',mode);body.dataset.renderMode=mode;S=null;root.classList.remove('ready','physical-scenery');$('#read-text').hidden=true;$('#read-record').hidden=true;body.classList.remove('scene-reset')}
+ finally{bootReady=true;updateControls()}
+}
+// Public replay mode is visible at all sizes, including the collapsed
+// mobile controls. Keep the film/art animation distinct from data provenance.
+if(recordedMode){
+ document.body.classList.add('recorded-mode');
+ $scenario.value='reject';
+ const safety=$('.mobile-safety');safety.textContent='回放 · 不交易';safety.setAttribute('aria-label','固定离线校验记录回放，不进行交易');
+ const kicker=$('.control-head .kicker');const lamp=document.createElement('span');lamp.className='lamp';kicker.replaceChildren(lamp,' RECORDED / 离线记录回放');
+ $('.more-disclosure').textContent='固定离线校验记录，从已运行的合成场景取得。公开网页不会运行后台，不会调用真实模型或交易所。';
+ $('#receipt .footnote').textContent='以上为已核验的离线演示记录。公开网页仅回放，不重新运行后台、不执行订单，不是投资建议。';
+}
+text('#live-call',idleNotice);
+boot();

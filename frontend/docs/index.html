@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#211621"><title>凌晨决议 · 三个 Agent，一个按钮</title>
+<meta name="description" content="三位纸片角色，一张深夜书桌，一场由离线合成记录驱动的会议。原始校验结果化作可见的漫画。">
+<link rel="icon" href="data:,"><link rel="stylesheet" href="showcase.css"></head>
+<body>
+<a class="skip" href="#content">跳到内容</a>
+<header class="header page"><a class="brand" href="./" aria-label="凌晨决议首页"><b>三</b><span>THREE AGENTS,<br>ONE BUTTON</span></a><span class="safe"><i></i>离线回放 · 不交易</span></header>
+<main id="content" class="page">
+<section class="hero" aria-labelledby="title">
+<div class="hero-text">
+<p class="eyebrow"><span>03:00</span> / 一张深夜的书桌</p>
+<h1 id="title">凌晨决议<span class="period">.</span></h1>
+<p class="sub">买不买？<br><em>先开个会。</em></p>
+<p class="summary">让看不见的决策变成一场漫画：分析员提出线索，复核员审视风险，记录员把每一步写进同一本笔记。</p>
+<a class="primary" href="live.html?replay=1">进入交互回放 <span aria-hidden="true">→</span></a>
+<p class="micro">本页不运行后台、不调用真实模型，也不进行交易。</p>
+</div>
+<figure class="screening" id="film">
+<div class="film-top"><span><i></i> COMPLETE FILM / 完整短片</span><span>01′10″</span></div>
+<video controls playsinline preload="none" poster="council-stills/idle.jpg" aria-label="凌晨决议完整短片，约70秒"><source src="media/council-film.mp4" type="video/mp4">浏览器暂不支持视频播放。<a href="media/council-film.mp4">下载完整短片</a></video>
+<figcaption><span><b>凌晨 03:00</b> · 12 个事件，逐帧渲染的完整过程</span><span>1280 × 800 / 24 FPS</span></figcaption>
+</figure>
+</section>
+<section class="chapter" aria-labelledby="steps-title">
+<div class="section-heading"><p class="eyebrow">THE MEETING / 会议过程</p><h2 id="steps-title">所有结论，都应有来处。</h2></div>
+<ol class="timeline"><li><b>01</b><span>快照</span><small>读取合成资料</small></li><li><b>02</b><span>分析</span><small>提出候选</small></li><li><b>03</b><span>复核</span><small>审视风险</small></li><li><b>04</b><span>裁决</span><small>给出测试意见</small></li><li><b>05</b><span>校验</span><small>确定性规则</small></li><li><b>06</b><span>记录</span><small>留下已核验结论</small></li></ol>
+</section>
+<section class="modes" aria-labelledby="modes-title"><h2 id="modes-title">两种观看方式</h2><div class="mode-grid">
+<article><span class="mode-index">01 / WEB</span><h3>网页交互回放</h3><p>从已运行过的合成测试记录出发，在浏览器里依次展示角色、笔记和校验状态。没有后端请求，也不会执行订单。</p><a href="live.html?replay=1">开始回放 <span aria-hidden="true">↗</span></a></article>
+<article><span class="mode-index">02 / LOCAL</span><h3>本地离线校验</h3><p>下载项目，按 README 安装 Python 依赖，再在本地回环地址运行精简校验核心。只使用合成夹具，不需要密钥或真实行情。</p><details><summary>查看启动命令</summary><pre><code>python -m venv .venv
+# 激活虚拟环境后：
+python -m pip install -r requirements.txt
+python integration_server.py</code></pre><p>在自己的电脑打开 <code>http://127.0.0.1:4321/</code>。</p></details></article>
+</div></section>
+</main>
+<footer class="footer page"><span>凌晨决议 · 一场不发生交易的会议。</span><span>原创漫画场景 / 合成测试记录</span></footer>
+</body></html>
