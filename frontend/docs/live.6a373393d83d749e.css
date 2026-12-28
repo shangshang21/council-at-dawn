@@ -184,3 +184,6 @@ html.physical-scenery body.lifecycle-mode[data-phase=finished] .cinema-caption{d
 .lifecycle-mode[data-phase=lifecycle] #cinema-caption{margin-bottom:12px}
 @media(max-width:740px){.lifecycle-mode[data-phase=lifecycle] #cinema-caption{margin-bottom:0}}
 @media(max-width:740px){html.physical-scenery body.lifecycle-mode[data-phase=finished][data-complete=true] .cinema-caption{bottom:calc(max(9px,env(safe-area-inset-bottom)) + 112px)}}
+/* 档案里的话比较长：气泡折成两三行，不撑成一条 */
+html.physical-scenery body.archive-mode #bubble-text{white-space:normal;text-wrap:balance;line-height:1.4}
+html.physical-scenery body.archive-mode #bubble{width:max-content}

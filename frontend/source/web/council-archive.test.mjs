@@ -62,3 +62,14 @@ test('archive-only local transport: replay/invalid/missing/unsupported endpoint'
  assert.equal((await createArchiveTransport('99',load)('/api/council/start',{method:'POST'})).status,404);
  const corrupted=structuredClone(meetings[0]);corrupted.orders=1;assert.throws(()=>makeArchiveRecord(corrupted));
 });
+
+test('气泡里只放说得完的话，不切半句',async()=>{
+ const {short}=await import('./council-archive.js');const fs=await import('node:fs');
+ const list=JSON.parse(fs.readFileSync(new URL('./meetings.json',import.meta.url)));let longest=0;
+ for(const m of list)for(const e of makeArchiveRecord(m).events)if(e.bubble){
+  assert.doesNotMatch(e.bubble,/…|[，,：]$/u);assert.ok(e.say.startsWith(e.bubble),e.bubble);
+  const next=e.say.slice(e.bubble.length);assert.ok(!next||/^[。！？!?；;，,：]|^ \/ /u.test(next)||/[！？!?]$/u.test(e.bubble),e.bubble+'|'+next.slice(0,6));
+  longest=Math.max(longest,Array.from(e.bubble).length);
+ }
+ assert.ok(longest<=34,'最长 '+longest);assert.equal(short('估损3.40，低于4。还有。'),'估损3.40，低于4');
+});

@@ -6,7 +6,13 @@ const outcomes=new Set(['ACCEPTED','REJECTED','HOLD','STOPPED']);
 const nonblank=v=>typeof v==='string'&&v.trim().length>0;
 const finite=v=>typeof v==='number'&&Number.isFinite(v);
 const pct=v=>finite(v)?(v>=0?'+':'')+v.toFixed(3)+'%':'未知';
-const short=v=>{const a=Array.from(String(v??''));return a.length>22?a.slice(0,21).join('')+'…':a.join('');};
+// 气泡只放一句说得完的话：先取第一句，太长就取到最近的逗号，绝不从半句中间切开。全文在档案页里。
+export const short=(v,max=26)=>{
+ const first=(String(v??'').trim().match(/^.*?[。！？!?；;]/u)?.[0]??String(v??'').trim()).split(' / ')[0];
+ if(Array.from(first).length<=max)return first.replace(/[。；;]$/u,'');
+ let out='';for(const part of first.match(/[^，,：]+[，,：]?/gu)??[first]){if(out&&Array.from(out+part).length>max)break;out+=part;}
+ return out.replace(/[，,：。；;]$/u,'');
+};
 const sourceOf=m=>m.kind==='historical'?'Binance Vision · BTCUSDT 历史分钟收盘（不交易）':'虚构行情 · 离线模拟';
 export function makeArchiveRecord(m,runId='archive-'+m?.id){
  if(!m||!/^[0-9]{2}$/.test(String(m.id))||!['historical','synthetic'].includes(m.kind)||!outcomes.has(m.final_outcome)||m.gate?.outcome!==m.final_outcome||!finite(m.snapshot?.move_pct)||!finite(m.snapshot?.range_pct)||m.orders!==0||m.fills!==0||!Array.isArray(m.gate?.checks)||m.gate.checks.length!==4)throw new Error('invalid archived meeting');
