@@ -17,7 +17,7 @@ export function createFoley(ctx,buffer,dest){
  function room(at){if(roomOn)return;roomOn=true;const seg=INDEX.room,s=ctx.createBufferSource();s.buffer=buffer;s.loop=true;s.loopStart=seg[0]+.1;s.loopEnd=seg[0]+seg[1]-.1;s.connect(bed);s.start(Math.max(0,at),seg[0]+.1);bed.gain.setValueAtTime(0,at);bed.gain.linearRampToValueAtTime(.075,at+1.6);}
  // 没信号的沙沙声：一段很轻的噪声，只在雪花还在的时候响。
  let hissing=null;
- function hiss(at,level){if(!hissing&&!level)return;if(!hissing){const n=ctx.sampleRate*2,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=b;s.loop=true;f.type='bandpass';f.frequency.value=2600;f.Q.value=.5;g.gain.value=0;s.connect(f);f.connect(g);g.connect(out);s.start(at);hissing={s,g};}hissing.g.gain.setTargetAtTime(level,at,.06);if(!level){hissing.s.stop(at+.5);hissing=null;}}
+ function hiss(at,level){if(!hissing&&!level)return;if(!hissing){const n=ctx.sampleRate*2,b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=b;s.loop=true;f.type='bandpass';f.frequency.value=2600;f.Q.value=.5;g.gain.value=0;s.connect(f);f.connect(g);g.connect(out);s.start(at);hissing={s,g};}hissing.g.gain.setTargetAtTime(level,at,level?.12:.28);if(!level){hissing.s.stop(at+1.8);hissing=null;}}
  // The writing sound is gated by real nib contact, so it stops between characters' lines when the pen lifts.
  function penDown(at,level){if(pen)return;const len=INDEX.write[1];const g=play('write',at,0,{rate:.96+Math.random()*.08,pan:-.18,offset:penPos%(len-4),length:4});penPos+=1.7;pen=g;g.g.gain.setValueAtTime(0,at);g.g.gain.linearRampToValueAtTime(level,at+.03);}
  function penUp(at){if(!pen)return;const p=pen;pen=null;p.g.gain.cancelScheduledValues(at);p.g.gain.setTargetAtTime(0,at,.022);try{p.s.stop(at+.2);}catch{}}
@@ -56,12 +56,12 @@ export function createFoley(ctx,buffer,dest){
   }
   // 持仓演出：跳、挡、断线、合电脑。都跟着画面里真发生的动作走。
   const g=p?.stage,o0=q?.props?.stage,past=t=>g&&g.age>=t&&(o0?.kind!==g.kind||o0.age<t);
-  if(g?.kind!=='lost'&&g?.kind!=='snow')hiss(at,0);else hiss(at,g.kind==='snow'&&g.age>1.3?.010:.022);
-  if(g?.kind==='lost'&&o0?.kind!=='lost')play('buzz',at,.4,{rate:.7,pan:.3});
+  if(g?.kind!=='lost'&&g?.kind!=='snow')hiss(at,0);else hiss(at,g.kind==='snow'&&g.age>1.3?.0055:.0125);
+  if(g?.kind==='lost'&&o0?.kind!=='lost')play('buzz',at,.26,{rate:.7,pan:.3});
   if(g?.kind==='joy')for(const t of [.52,1.0,1.49,1.98])if(past(t))play('pat'+pick(3,last.pat),at,.5,{rate:.85,pan:.1});
-  if(g?.kind==='guard'){if(past(.15)){bed.gain.cancelScheduledValues(at);bed.gain.setTargetAtTime(.012,at,.15);}if(past(.5))play('pat'+pick(3,last.pat),at,.45,{rate:.8,pan:.35});if(past(.76)){play('put',at,.55,{rate:.75,pan:-.1});play('thump',at,.16,{rate:.75});}}
+  if(g?.kind==='guard'){if(past(.15)){bed.gain.cancelScheduledValues(at);bed.gain.setTargetAtTime(.03,at,.35);}if(past(.5))play('pat'+pick(3,last.pat),at,.45,{rate:.8,pan:.35});if(past(.76)){play('put',at,.55,{rate:.75,pan:-.1});play('thump',at,.16,{rate:.75});}}
   else if(o0?.kind==='guard')bed.gain.setTargetAtTime(.075,at,.5);
-  if(g?.kind==='close'){if(past(1.28)){play('put',at,.6,{rate:.7});play('thump',at,.12,{rate:.95});}if(past(1.05))play('flip4',at,.35,{rate:1.15});if(past(2.35))play('pat1',at,.22,{rate:1.3});}
+  if(g?.kind==='close'){if(past(1.28)){play('put',at,1,{rate:.7});play('thump',at,.34,{rate:.95});}if(past(1.05))play('flip4',at,.35,{rate:1.15});if(past(2.35))play('pat1',at,.22,{rate:1.3});}
   if(st.day>.12){const due=[[0,'bird2',.20,.55],[1.5,'bird1',.30,-.5],[3.3,'bird4',.34,.35],[6.4,'bird3',.26,-.6],[9.2,'bird5',.24,.5]];if(!birds.length)birds=due.map(([d,n,v,pan])=>({at:at+d,n,v,pan,done:false}));for(const b of birds)if(!b.done&&at>=b.at-.05){b.done=true;play(b.n,Math.max(at,b.at),b.v,{pan:b.pan});}}
  }
  return {frame,nudge(k,t=ctx.currentTime+.01){play('buzz',t,.45,{pan:.4,rate:k>0?1.12:.86});play('put',t,.5,{rate:k>0?1.15:.8});},stop(){penUp(ctx.currentTime);}};
