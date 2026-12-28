@@ -92,7 +92,7 @@ python -m http.server 8080 --bind 127.0.0.1 --directory frontend/docs
 cd frontend/source
 npm ci
 npm run build
-node --test web/council-now.test.mjs web/council-replay.test.mjs web/council-archive.test.mjs web/archive-entry.test.mjs web/lifecycle.test.mjs
+node --test web/*.test.mjs
 node web/archive-test.mjs
 ```
 
