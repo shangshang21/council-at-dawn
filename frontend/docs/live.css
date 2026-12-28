@@ -183,3 +183,4 @@ html.physical-scenery body.lifecycle-mode[data-phase=finished] .cinema-caption{d
 @media(max-width:740px){html.physical-scenery body.lifecycle-mode[data-phase=finished] .cinema-caption{display:block;padding:5px 9px;bottom:calc(max(9px,env(safe-area-inset-bottom)) + 49px)}}
 .lifecycle-mode[data-phase=lifecycle] #cinema-caption{margin-bottom:12px}
 @media(max-width:740px){.lifecycle-mode[data-phase=lifecycle] #cinema-caption{margin-bottom:0}}
+@media(max-width:740px){html.physical-scenery body.lifecycle-mode[data-phase=finished][data-complete=true] .cinema-caption{bottom:calc(max(9px,env(safe-area-inset-bottom)) + 112px)}}
