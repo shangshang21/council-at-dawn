@@ -56,10 +56,103 @@ const crabParts = () => { const x = CX[1], y = F; return { b: rr(x - 170, y - 30
 const tapeArt = c => { const p = new Path2D(); p.moveTo(6, 6); p.lineTo(122, 6); for (let i = 0; i <= 5; i++) p.lineTo(i % 2 ? 116 : 123, 6 + i * 9.2); p.lineTo(6, 52); for (let i = 5; i >= 0; i--) p.lineTo(i % 2 ? 12 : 5, 6 + i * 9.2); c.fillStyle = '#ecd193'; c.fill(p); c.fillStyle = 'rgba(255,255,255,.55)'; c.fillRect(14, 12, 100, 7); c.fillStyle = 'rgba(150,110,50,.35)'; for (const q of [38, 70, 96]) c.fillRect(q, 8, 3, 42) };
 const chk = mk(48, 48); chk.fillStyle = '#ffffff'; chk.fillRect(0, 0, 48, 48); chk.fillStyle = '#a9c2dd'; chk.fillRect(0, 0, 24, 24); chk.fillRect(24, 24, 24, 24); const chkP = page.createPattern(chk.canvas, 'repeat'); 
 function trace(i, k) { if (k <= 0) return; const c = who[i], cx = (c.x0 + c.x1) / 2, cy = (c.y0 + c.y1) / 2; page.save(); page.beginPath(); page.moveTo(cx, cy); page.arc(cx, cy, 900, Math.PI / 2, Math.PI / 2 + k * 6.2832); page.closePath(); page.clip(); LIFE[i](page); page.restore(); const l = mk(c.x1 - c.x0 + 160, c.y1 - c.y0 + 160); l.translate(80 - c.x0, 80 - c.y0); l.save(); l.beginPath(); l.moveTo(cx, cy); l.arc(cx, cy, 900, Math.PI / 2, Math.PI / 2 + k * 6.2832); l.closePath(); l.clip(); l.lineJoin = 'round'; l.strokeStyle = ['#7fd0ff', '#ffb066', '#b9c2ff'][i]; l.lineWidth = 46; for (const p of c.ps) l.stroke(p); l.strokeStyle = '#fff'; l.lineWidth = 34; for (const p of c.ps) l.stroke(p); l.restore(); l.globalCompositeOperation = 'destination-out'; l.lineJoin = 'round'; l.lineWidth = 17; for (const p of c.ps) { l.fill(p); l.stroke(p) } page.save(); page.shadowColor = ['#4fb8ff', '#ff9a3c', '#6b78ff'][i]; page.shadowBlur = 60; page.drawImage(l.canvas, c.x0 - 80, c.y0 - 80); page.drawImage(l.canvas, c.x0 - 80, c.y0 - 80); page.restore() }
+// Supplemental facial drawing only. The original three cut-paper silhouettes,
+// body art, BOX and puff pipeline remain the same, and codes 0–6 keep their
+// original paths. Codes 7–19 describe increasingly specific facial beats.
+// Every new mark is clipped to the original body — no arms, or paper rims,
+// are redrawn here.
+export const EXPRESSION_MODE = Object.freeze({
+  attentive: 7, skeptical: 8, tense: 9, eager: 10, relieved: 11,
+  disappointed: 12, surprised: 13, satisfied: 14, thoughtful: 15,
+  blinking: 16, apologetic: 17, startled: 18, speaking: 19
+});
+const extendedMode = m => Number.isInteger(m) && m >= 7 && m <= 19;
+function faceMask(c, shapes, x, y, draw) {
+  const mask = new Path2D(); for (const p of shapes) mask.addPath(p);
+  c.save(); c.clip(mask); c.translate(x, y); c.lineJoin = c.lineCap = 'round';
+  const path = (d, width, ink) => { c.strokeStyle = ink; c.lineWidth = width; c.stroke(new Path2D(d)) };
+  const oval = (x, y, rx, ry, fill) => { c.fillStyle = fill; c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); c.fill() };
+  const rect = (x, y, w, h, ink, rot = 0) => { c.save(); c.translate(x, y); c.rotate(rot); c.fillStyle = ink; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, Math.min(w, h) * .32); c.fill(); c.restore() };
+  draw({ path, oval, rect }); c.restore();
+}
+function whaleExpression(c, m, x, y) {
+  faceMask(c, who[0].ps, x, y, ({ path, oval, rect }) => {
+    // The whale has one original chart-marker eye, not a separate humanoid face.
+    const K = '#0d1530', B = '#123a78', L = '#e9f3fc';
+    oval(0, 0, 29, 31, '#2f7fe6');  // cover only LIFE's chart-marker eye
+    const eye = (rx, ry, dx = 0, dy = 0, pale = false, pupil = 8) => {
+      if (pale) { oval(0, 0, rx, ry, L); oval(dx, dy, pupil, pupil * 1.05, K) }
+      else { oval(dx, dy, rx, ry, K); oval(dx - rx * .25, dy - ry * .28, Math.max(2.2, rx * .2), Math.max(2.2, ry * .16), '#cfe6ff') }
+    };
+    const brow = d => path(d, 7, B), lid = d => path(d, 7, K);
+    switch (m) {
+      case 7: eye(14,19,1,-1); brow('M-19 -27 Q0 -32 22 -26'); break;
+      case 8: eye(14,9,-4,4); brow('M-24 -18 L24 -25'); lid('M-18 -2 Q0 -7 18 -2'); break;
+      case 9: eye(12,23,4,3); brow('M-25 -35 L18 -20'); path('M20 20 l5 8',4,B); break;
+      case 10: eye(21,24,3,-3,true,14); brow('M-22 -30 Q-2 -40 19 -33'); oval(-6,-9,3,3,L); break;
+      case 11: lid('M-18 7 Q0 -17 18 7'); brow('M-18 -25 Q0 -29 17 -24'); path('M39 31 Q47 35 53 28',4,B); break;
+      case 12: eye(13,11,-1,8); brow('M-22 -31 Q-5 -37 18 -18'); lid('M-18 -1 Q0 8 18 -1'); break;
+      case 13: eye(24,25,0,0,true,8); brow('M-22 -39 Q0 -44 22 -39'); break;
+      case 14: lid('M-20 5 Q0 -25 20 5'); path('M-18 11 Q0 23 17 11',4,B); path('M36 29 Q43 36 52 29',5,B); break;
+      case 15: eye(13,17,-8,3); brow('M-24 -24 L18 -31'); path('M-28 23 l-5 7',4,B); break;
+      case 16: lid('M-18 2 Q0 7 18 2'); break;
+      case 17: eye(11,13,-8,7); brow('M-23 -18 Q-5 -34 17 -29'); path('M31 20 q6 9 -1 14',4,B); break;
+      case 18: eye(25,30,8,-6,true,6); brow('M-23 -42 l19 -4 m9 0 l14 4'); path('M30 -17 l5 -8 M33 -4 l6 -5',4,B); break;
+      case 19: eye(12,17,7,-1); brow('M-18 -25 Q0 -30 17 -25'); oval(42,35,10,6,K); break;
+    }
+  });
+}
+function crabExpression(c, m) {
+  faceMask(c, [CP.b], CX[1], F - 209, ({ path, oval, rect }) => {
+    // The pause marks on the old flow-chart block are still the two eyes.
+    const K = '#2a1208', B = '#8a3a0c';
+    const eye = (x, y, w, h, r=0) => rect(x,y,w,h,K,r);
+    const brow = (x, y, w, r=0) => rect(x,y,w,9,B,r);
+    const X = [-70,70], pair = (f) => X.forEach((x,i) => f(x,i));
+    const arc = (x,d,w=9) => path(d.replace(/@/g,String(x)),w,K);
+    switch(m) {
+      case 7: pair(x=>{eye(x,-1,29,57);brow(x,-39,40)}); break;
+      case 8: eye(-70,8,34,31,-.08);eye(70,-1,26,53);brow(-70,-28,46,-.27);brow(70,-40,42,.12); break;
+      case 9: pair((x,i)=>{eye(x,10,28,46);brow(x,-25,52,i?-.36:.36)});path('M-11 45 L11 45',7,K); break;
+      case 10: pair(x=>{eye(x,-4,35,66);brow(x,-48,40,-.08);oval(x-5,-19,4,7,'#f5ad73')});path('M-12 39 Q0 52 12 39',6,K);break;
+      case 11: pair(x=>arc(x,`M${x-20} 10 Q${x} -14 ${x+20} 10`));path('M-12 37 Q0 45 12 37',6,K);break;
+      case 12: pair((x,i)=>{eye(x,12,27,30);brow(x,-26,46,i?.36:-.36)});path('M-12 43 Q0 31 12 43',6,K);break;
+      case 13: pair(x=>{eye(x,-2,25,27);brow(x,-45,42)});oval(0,42,9,11,K);break;
+      case 14: pair(x=>arc(x,`M${x-24} 10 L${x} -16 L${x+24} 10`,10));path('M-20 36 Q0 50 20 36',6,K);break;
+      case 15: eye(-84,6,27,47);eye(56,6,27,47);brow(-70,-31,43,-.12);brow(70,-31,43,.12);rect(6,42,18,6,K);break;
+      case 16: pair(x=>eye(x,6,34,8));break;
+      case 17: pair((x,i)=>{eye(x,15,24,39,i?-.1:.1);brow(x,-33,40,i?.26:-.26)});path('M-10 42 Q0 47 10 42',5,K);break;
+      case 18: pair(x=>{eye(x,0,18,24);brow(x,-49,44)});oval(0,40,10,15,K);path('M-123 -13 l-6 -10 M123 -13 l6 -10',4,B);break;
+      case 19: pair(x=>eye(x,-2,28,55));rect(0,42,22,15,K);break;
+    }
+  });
+}
+function codexExpression(c, m) {
+  // The six-lobed terminal icon only expresses emotion with glyph-like strokes.
+  // No new anthropomorphic head or external accessory is introduced.
+  faceMask(c, who[2].ps, CX[2], F, ({ path, oval }) => {
+    const K = '#f4f6ff', S=(d,w=22)=>path(d,w,K);
+    switch(m) {
+      case 7: S('M-82 -235 L-42 -184 L-82 -133',26); S('M13 -132 L82 -132',25); S('M15 -237 L67 -237',12); break;
+      case 8: S('M-84 -215 L-43 -184 L-84 -153',24); S('M18 -154 L80 -165',22); S('M21 -224 L79 -235',13); break;
+      case 9: S('M-88 -229 L-36 -188 L-88 -151',25); S('M88 -229 L36 -188 L88 -151',25); S('M-24 -124 L24 -124',13); break;
+      case 10: S('M-83 -242 L-33 -183 L-83 -124',26); S('M12 -154 L82 -159',24); S('M30 -219 L44 -233 L58 -219',14); break;
+      case 11: S('M-82 -170 Q-50 -209 -20 -170 M20 -170 Q50 -209 82 -170',21); S('M-31 -124 Q0 -110 31 -124',15);break;
+      case 12: S('M-82 -193 Q-50 -157 -20 -193 M20 -193 Q50 -157 82 -193',20); S('M-28 -126 Q0 -143 28 -126',15); break;
+      case 13: for(const x of [-50,50]){S(`M${x} -219 a30 30 0 1 1 -.1 0Z`,17)}oval(0,-120,8,10,K);break;
+      case 14: S('M-83 -166 L-50 -207 L-17 -166 M17 -166 L50 -207 L83 -166',22); S('M-36 -121 Q0 -101 36 -121',16); break;
+      case 15: S('M-75 -219 L-40 -182 L-75 -145',23); for(const x of [12,43,74])oval(x,-151,8,8,K);break;
+      case 16: S('M-80 -183 L-23 -183 M23 -183 L80 -183',17);break;
+      case 17: S('M-82 -215 L-46 -178 L-82 -151',23); S('M16 -164 L82 -152',22); S('M-17 -119 L17 -119',11); break;
+      case 18: for(const x of [-50,50]){S(`M${x} -223 a34 34 0 1 1 -.1 0Z`,16);oval(x,-189,5,5,K)}S('M0 -141 L0 -124',13);oval(0,-108,5,5,K);break;
+      case 19: S('M-78 -232 L-43 -184 L-78 -136',25); S('M14 -164 L72 -164 M14 -130 L52 -130',17);break;
+    }
+  });
+}
 export function art(c, i, m, torn) { const rim = ps => { c.strokeStyle = '#fffaf0'; c.lineJoin = 'round'; c.lineWidth = 30; for (const p of ps) c.stroke(p) }, bar = (x, y, w, h, k, r = 0, rad = 5) => { c.save(); c.translate(x, y); c.rotate(r); c.fillStyle = k; c.beginPath(); c.roundRect(-w / 2, -h / 2, w, h, rad); c.fill(); c.restore() }, stroke = (d, x, y, k, w) => { c.strokeStyle = k; c.lineWidth = w; c.lineCap = 'round'; c.lineJoin = 'round'; c.stroke(P(d, x, y, 1)) };
-  if (i === 0) {  rim(who[0].ps); LIFE[0](c); const x = CX[0] + 138, y = F - 164, K = '#0d1530'; if (m) { c.fillStyle = '#2f7fe6'; c.beginPath(); c.arc(x, y, 27, 0, 7); c.fill() } if (m === 1) bar(x, y + 4, 28, 6, K); if (m === 2) { bar(x, y + 5, 22, 26, K, 0, 11); bar(x + 2, y - 17, 50, 11, '#123a78', .38) } if (m === 3) { c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 23, 0, 7); c.fill(); c.fillStyle = K; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill() } if (m === 4) stroke('M-14 6 Q0 -14 14 6', x, y, K, 7); if (m === 5) { bar(x, y + 6, 20, 24, K, 0, 10); bar(x, y - 18, 40, 8, '#123a78', -.32) }  }
-  if (i === 1) {  rim([CP.b, ...CP.L]); for (const p of CP.L) { c.fillStyle = '#dd6420'; c.fill(p) } c.fillStyle = '#f0762b'; c.fill(CP.b); if (torn) { c.fillStyle = '#fff'; c.fill(P('M-176 -212 l12 6 -7 9 9 8 -8 9 9 9 -10 9 6 8 -11 2Z', CX[1], F, 1)); } const K = '#2a1208'; [-70, 70].forEach((d, i) => { const x = CX[1] + d, y = F - 209; if (m === 0) bar(x, y, 28, 58, K); if (m === 1) bar(x, y + 4, 34, 9, K); if (m === 2) { bar(x, y + 6, 28, 46, K); bar(x, y - 24, 52, 11, '#8a3a0c', i ? -.34 : .34) } if (m === 3) bar(x, y, 18, 20, K); if (m === 4) stroke('M-20 12 L0 -12 L20 12', x, y, K, 11); if (m === 5) bar(x - 24, y + 8, 28, 52, K); if (m === 6) { bar(x, y + 6, 28, 48, K); bar(x, y - 26, 44, 9, '#8a3a0c', i ? .30 : -.30) } })  }
-  if (i === 2) { rim(who[2].ps); cdxBody(c, who[2].ps); cdxFace(c, m) } }
+  if (i === 0) {  rim(who[0].ps); LIFE[0](c); const x = CX[0] + 138, y = F - 164, K = '#0d1530'; if (extendedMode(m)) { whaleExpression(c,m,x,y); return } if (m) { c.fillStyle = '#2f7fe6'; c.beginPath(); c.arc(x, y, 27, 0, 7); c.fill() } if (m === 1) bar(x, y + 4, 28, 6, K); if (m === 2) { bar(x, y + 5, 22, 26, K, 0, 11); bar(x + 2, y - 17, 50, 11, '#123a78', .38) } if (m === 3) { c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 23, 0, 7); c.fill(); c.fillStyle = K; c.beginPath(); c.arc(x, y, 7, 0, 7); c.fill() } if (m === 4) stroke('M-14 6 Q0 -14 14 6', x, y, K, 7); if (m === 5) { bar(x, y + 6, 20, 24, K, 0, 10); bar(x, y - 18, 40, 8, '#123a78', -.32) }  }
+  if (i === 1) {  rim([CP.b, ...CP.L]); for (const p of CP.L) { c.fillStyle = '#dd6420'; c.fill(p) } c.fillStyle = '#f0762b'; c.fill(CP.b); if (torn) { c.fillStyle = '#fff'; c.fill(P('M-176 -212 l12 6 -7 9 9 8 -8 9 9 9 -10 9 6 8 -11 2Z', CX[1], F, 1)); } const K = '#2a1208'; if (extendedMode(m)) { crabExpression(c,m); return } [-70, 70].forEach((d, i) => { const x = CX[1] + d, y = F - 209; if (m === 0) bar(x, y, 28, 58, K); if (m === 1) bar(x, y + 4, 34, 9, K); if (m === 2) { bar(x, y + 6, 28, 46, K); bar(x, y - 24, 52, 11, '#8a3a0c', i ? -.34 : .34) } if (m === 3) bar(x, y, 18, 20, K); if (m === 4) stroke('M-20 12 L0 -12 L20 12', x, y, K, 11); if (m === 5) bar(x - 24, y + 8, 28, 52, K); if (m === 6) { bar(x, y + 6, 28, 48, K); bar(x, y - 26, 44, 9, '#8a3a0c', i ? .30 : -.30) } })  }
+  if (i === 2) { rim(who[2].ps); cdxBody(c, who[2].ps); if (extendedMode(m)) { codexExpression(c,m); return } cdxFace(c, m) } }
 const CP2 = crabParts();
 // 小人的贴纸：k 倍大小，脚底中心在底边往上 PAD 处
 export const PAD = 40, BOX = [[CX[0] - 286, CX[0] + 262, F - 340], [CX[1] - 186, CX[1] + 186, F - 316], [CX[2] - 200, CX[2] + 204, F - 372]].map(([x0, x1, y0], i) => ({ cx: CX[i], x0: x0 - PAD, x1: x1 + PAD, y0: y0 - PAD, y1: F + PAD }));

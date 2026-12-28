@@ -1,4 +1,6 @@
 import * as THREE from 'three'; import * as S from './ink.js'; import { C } from './pal.js'; import { noiseTexture } from './textures.js'; import { lineGeometry } from './kit.js'; import { build, roll, notebookPen, LAP, PH, MON, lidM, phM, monM } from './desk.js'; import { phone } from './phone.js'; import { market, HZ } from './market.js'; import { monitor, decals, shout, tag } from './tex.js'; import * as pg from './page.js'; import * as f from './film.js'; import { councilPhone, councilMonitor, councilLaptop, visibleCouncil } from './council-textures.js'; import { createCouncilProps } from './council-props.js'; import { createCouncilAmbient } from './council-ambient.js'; import { COUNCIL_SEATS,supportAt,councilIntro,exchangeCue } from './council-motion.js';
+import { archiveActing, ACTOR_ROLES } from './archive-acting.js';
+import { lifecycleActing,LIFECYCLE_MODE } from './lifecycle.js';
 THREE.ColorManagement.enabled = false; const V = (c) => new THREE.Vector3(...c), { T, cl, ss, mix } = f;
 const tex = (c, mip = true) => { const t = new THREE.CanvasTexture(c); t.generateMipmaps = mip; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.anisotropy = 16; return t; };
 export { pg };
@@ -49,7 +51,7 @@ export async function scene(cv, opt = {}) {
   // 活动会议的视觉轨道独立于原作的买卖拉扯剧本。屏幕只显示实际 API 数据。
   // 角色 A=DeepSeek 美术贴纸，B=Codex 美术贴纸，C=Claude 美术贴纸；
   // 这是帮助辨认角色的造型而非供应商声明。
-  const actorRoles = ['A','C','B'];
+  const actorRoles = ACTOR_ROLES;
   const councilSeats = COUNCIL_SEATS.map(p=>p?V(p):null), skinCache=new Map(), castDiagnostics=[],cueMotion=[null,null,null];
   const skinPoints=(o,map)=>{const id=map.uuid;if(skinCache.has(id))return skinCache.get(id);const c=map.image,px=c.getContext('2d').getImageData(0,0,c.width,c.height).data,b=pg.BOX[o.i],points=[];for(let j=0;j<=40;j++)for(let i=0;i<=40;i++){const uu=i/40,vv=j/40,x=Math.min(c.width-1,Math.round(uu*(c.width-1))),y=Math.min(c.height-1,Math.round((1-vv)*(c.height-1)));if(px[(y*c.width+x)*4+3]>=128)points.push([b.x0+uu*o.w-b.cx,vv*o.h-pg.PAD,vv]);}skinCache.set(id,points);return points;};
   function paperWorld(o,U){const points=[];for(const [x,y,v] of skinPoints(o,U.map.value)){const bend=Math.max(v-.4,0)**2*U.uCurl.value;for(const z of [bend,bend-17])points.push(new THREE.Vector3(x,y,z).applyMatrix4(o.G.matrixWorld));}return points;}
@@ -58,8 +60,8 @@ export async function scene(cv, opt = {}) {
   const activeMeeting = () => !['idle','snapshot'].includes(councilPhase);
   const setCouncil = (snapshot, phase='idle') => {
     if(!council)return;
-    const p=['idle','snapshot','A','B','C','validation','finished','error'].includes(phase)?phase:'idle';
-    const key=JSON.stringify([p,snapshot?.runId,snapshot?.revision,snapshot?.events,snapshot?.market,snapshot?.result]);
+    const p=['idle','snapshot','A','B','C','lifecycle','validation','finished','error'].includes(phase)?phase:'idle';
+    const key=JSON.stringify([p,snapshot?.mode,snapshot?.runId,snapshot?.revision,snapshot?.events,snapshot?.market,snapshot?.result]);
     if(key===councilKey)return;
     if(snapshot?.runId!==introRun||p==='idle'){introRun=snapshot?.runId??null;introStart=null;cameraLast=null;cameraClock=null;cueMotion.fill(null);}
     councilPhase=p;councilSnapshot=snapshot;councilKey=key;
@@ -94,22 +96,22 @@ export async function scene(cv, opt = {}) {
         introT=5.1+w.intro*7.3, onMove=w.intro<1,seat=i===1&&meeting?councilProps.writer().position:councilSeats[i],track=onMove?councilIntro(i,introT,tr[i],seat):null;
       g.visible=meeting&&(!onMove||introT>=f.PEEL[i][0]);const U=o.m.userData.u;
       if(!g.visible){f4[i].set(0,0,0,0);return;}
-      const talking=!onMove&&phase===role&&r.active, beat=Math.sin(clk*6.1+i*1.7), nod=talking?Math.sin(clk*5.6+i)*.075:Math.sin(clk*1.4+i)*.018;
+      const talking=!onMove&&phase===role&&r.active, acting=lifecycleActing(w.view,role,clk,{talking,onMove,reducedMotion:opt.reducedMotion})??archiveActing(w.view,role,clk,{talking,onMove,reducedMotion:opt.reducedMotion}), beat=Math.sin(clk*6.1+i*1.7), nod=talking?Math.sin(clk*5.6+i)*(acting ? .035 : .075):Math.sin(clk*1.4+i)*.018;
       const pos=onMove?track.p:seat;
       g.position.copy(pos);
-      if(talking&&i!==1)g.position.y+=Math.max(0,Math.sin(clk*4.2))* .11;
+      if(acting)g.position.y+=acting.bob;else if(talking&&i!==1)g.position.y+=Math.max(0,Math.sin(clk*4.2))* .11;
       const baseYaw=Math.atan2(cam.position.x-pos.x,cam.position.z-pos.z)*.75,cue=onMove?{yaw:baseYaw,nod:0,kind:null,seq:null}:exchangeCue(w.view,role,clk,baseYaw,pos,councilSeats[i===0?2:0],councilProps.focus());
       const prior=cueMotion[i],delta=cue.yaw-baseYaw,step=prior&&clk>=prior.clock&&clk-prior.clock<1?1-Math.exp(-Math.max(.02,clk-prior.clock)*6):1,offset=prior?mix(prior.offset,delta,step):delta;cueMotion[i]={clock:clk,offset};const yaw=baseYaw+offset;
       const d=Math.hypot(cam.position.x-pos.x,cam.position.z-pos.z);
       const rx=-Math.min(.72,Math.atan2(cam.position.y-pos.y,d)*.52);
-      g.rotation.set(rx+nod+cue.nod,yaw, talking ? .068*beat : onMove&&track.air ? .16*Math.sin(introT*9+i):.015*Math.sin(clk+i));
-      const k=(onMove?sizeAt(i,introT):.00315)*(talking?1.075:1), squash=talking?1+.03*beat:onMove?track.sq:1;
+      g.rotation.set(rx+nod+cue.nod+(acting?.nod??0),yaw, acting&&!onMove ? acting.roll : talking ? .068*beat : onMove&&track.air ? .16*Math.sin(introT*9+i):.015*Math.sin(clk+i));
+      const k=(onMove?sizeAt(i,introT):.00315)*(talking?(acting?1.025:1.075):1), squash=talking?1+(acting ? .01 : .03)*beat:onMove?track.sq:1;
       g.scale.set(k/Math.sqrt(squash),k*squash,k);
-      const refused=councilProps.impact()!=null||w.view.events.some(e=>e.status==='REJECTED'&&e.seq<w.view.latest?.seq);const face=talking?(Math.floor(clk*7)%3===1?5:0):r.error?3:refused&&i===0?3:r.done?4:0;
+      const refused=councilProps.impact()!=null||w.view.events.some(e=>e.status==='REJECTED'&&e.seq<w.view.latest?.seq);const face=acting?.face??(talking?(Math.floor(clk*7)%3===1?5:0):r.error?3:refused&&i===0?3:r.done?4:0);
       U.map.value=stx(i,face,0);U.uPeel.value.set(0,0,1,.7);U.uBend.value=0;U.uCurl.value=65;
       if(onMove&&introT<f.PEEL[i][1]+.02){const k0=cl((introT-f.PEEL[i][0])/(f.PEEL[i][1]-f.PEEL[i][0])),far=(o.w+o.h*.7)*.62;g.rotation.copy(eu);U.uCurl.value=0;U.uBend.value=9*ss(k0,0,.15)*(1-ss(k0,.2,.4));U.uPeel.value.set(mix(far,-o.w*.05,ss(k0,.18,.85)),mix(34,60,ss(k0,.18,.85)),i===2?-1:1,.8);}
 
-      const peel=onMove&&introT<f.PEEL[i][1]+.02;let evidence=null;if(!peel){evidence=safeSupport(o,U);const pts=evidence.points;castDiagnostics.push({role,action:cue.kind,eventSeq:cue.seq,yawOffset:offset,position:g.position.toArray(),surfaceGap:Math.min(...pts.map(p=>p.y-supportAt(p.x,p.z))),lift:evidence.lift,points:pts.map(p=>p.toArray())});}else castDiagnostics.push({role,action:'peel',position:g.position.toArray(),surfaceGap:null,points:[]});
+      const peel=onMove&&introT<f.PEEL[i][1]+.02;let evidence=null;if(!peel){evidence=safeSupport(o,U);const pts=evidence.points;castDiagnostics.push({role,face,mood:acting?.mood??null,action:cue.kind,eventSeq:cue.seq,yawOffset:offset,position:g.position.toArray(),surfaceGap:Math.min(...pts.map(p=>p.y-supportAt(p.x,p.z))),lift:evidence.lift,points:pts.map(p=>p.toArray())});}else castDiagnostics.push({role,action:'peel',position:g.position.toArray(),surfaceGap:null,points:[]});
       o.m.userData.side.forEach(q=>q.visible=true);
       U.uUnder.value.set(0,PH.h+.02,0,.40);U.uUnderC.value.set(.63,.76,.96);
       f4[i].set(pos.x,pos.z-.02,[.84,.62,.46][i],onMove&&pos.y>=PH.h&&pos.y<PH.h+1 ? .9 : 0);
@@ -213,7 +215,7 @@ export async function scene(cv, opt = {}) {
       // Snapshot remains on the original screens; the book is still the unopened notes.
       desired.p.copy(focus).add(new THREE.Vector3(wide?7:3.8,wide?10.5:10.3,wide?12:11));desired.l.copy(focus).add(new THREE.Vector3(wide?1.6:1.1,1.3,-2.4));desired.f=wide?44:39;desired.F=[.5,.48,.55,1];
     }else if(w.meeting&&w.intro>=1){
-      const e=w.view.latest,resultShot=e&&(!e.phase.endsWith('_start'))&&councilPhase!=='idle';
+      const e=w.view.latest,resultShot=w.view.mode!==LIFECYCLE_MODE&&e&&(!e.phase.endsWith('_start'))&&councilPhase!=='idle';
       if(resultShot){
         // Same physical book, overhead like a reader. First show the pencil and its writer, then settle.
         const done=councilPhase==='finished'&&w.view.result, detail=done?ss(t,35.3,39):1;

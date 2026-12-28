@@ -1,7 +1,9 @@
 <!doctype html><html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- Only same-origin requests and the existing read-only public OKX quote feed are allowed. -->
+<meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://www.okx.com wss://ws.okx.com">
 <meta name="theme-color" content="#1b1220"><title>凌晨决议 · 三个 Agent，一个按钮</title>
-<link rel="icon" href="data:,"><link rel="stylesheet" href="live.css"></head>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="live.css"><link rel="stylesheet" href="archive-entry.css"></head>
 <body data-phase="idle" data-state="idle">
 <div class="screen" aria-hidden="true"><canvas id="c"></canvas><div id="backdrop"></div><div class="vignette"></div></div>
 <div class="grain"></div>
@@ -11,6 +13,11 @@
   <div class="mast-right"><span class="pill"><i></i><span id="connection">连接中</span></span><span id="scene-mode">正在摆桌子</span></div>
 </header>
 <main>
+  <p id="lifecycle-source" hidden>合成持仓记录 · 不交易</p>
+  <section id="position-strip" aria-label="盈亏记录" aria-live="polite" hidden>
+    <div class="position-head"><strong id="position-label">—</strong><small id="position-qty">—</small></div>
+    <div class="position-values"><div><span>浮动 USDT</span><b id="position-unrealized">—</b></div><div><span>已实现 USDT</span><b id="position-realized">—</b></div></div>
+  </section>
   <aside class="intro" id="intro">
     <p class="kicker">凌晨三点 · 一张桌子</p>
     <h2>买不买？<br><em>先开个会。</em></h2>
@@ -51,5 +58,9 @@
     <button id="again" type="button" class="again">再开一场 <span>↗</span></button>
   </section>
 </main>
+<a href="archive.html" id="history-book" hidden aria-label="翻会议记录（纯模拟）">
+<span class="book-shape" aria-hidden="true"><i class="book-stack"></i><i class="book-cover"></i></span>
+<span class="book-copy"><strong>历次会议 · <span class="archive-count"></span> 场</strong><small>翻本子 · 模拟记录 ↗</small></span></a>
 <div id="toast" role="status" hidden></div>
+<script type="module" src="archive-entry.js"></script>
 <script type="module" src="live-app.js"></script></body></html>

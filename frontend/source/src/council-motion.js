@@ -32,6 +32,11 @@ const clampAngle=v=>Math.atan2(Math.sin(v),Math.cos(v));
 export function exchangeCue(view,role,clock,baseYaw,position,peer,book){
   if(!['A','B'].includes(role))return {yaw:baseYaw,nod:0,kind:null,seq:null};
   const a=view.roleStates.A.last,b=view.roleStates.B.last,latest=view.latest;
+  if(view.mode==='ARCHIVE_RECORD'){
+    if(!latest||!['question','response'].includes(latest.turnType)||![latest.role,latest.target].includes(role))return {yaw:baseYaw,nod:0,kind:null,seq:null};
+    const desired=Math.atan2(peer.x-position.x,peer.z-position.z),delta=cl(clampAngle(desired-baseYaw),-.18,.18);
+    return {yaw:baseYaw+delta,nod:Math.sin(clock*2.8+(role==='B'?1.25:0))*.017,kind:latest.role===role?latest.turnType:'listens',seq:latest.seq};
+  }
   let target=null,kind=null,seq=null;
   if(a?.phase==='A_result'&&a.code==='A_MARKET_CANDIDATE'&&latest?.seq===a.seq&&role==='A'){target=peer;kind='A-shows';seq=a.seq;}
   if(b?.phase==='B_start'&&latest?.seq===b.seq){target=peer;kind=role==='B'?'B-acknowledges':'A-listens';seq=b.seq;}

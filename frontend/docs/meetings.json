@@ -1,0 +1,1167 @@
+[
+  {
+    "id": "01",
+    "title": "均匀上涨",
+    "snapshot": {
+      "move_pct": 0.15,
+      "range_pct": 0.035,
+      "detail": "4/5根上涨，点差普通"
+    },
+    "preflight": {
+      "fresh": true,
+      "range_pct": 0.035,
+      "drift_pct": 0.012
+    },
+    "future": {
+      "h24_pct": 0.45,
+      "h72_pct": 0.78
+    },
+    "date": "2026-10-01",
+    "analyst": {
+      "stance": "CANDIDATE",
+      "confidence": 88,
+      "evidence": "5分钟+0.15%，是波幅门槛0.021%的7.14倍；5根有4根上涨，预估损失3.40≤4。",
+      "counterargument": "连续上涨仍可能是段末，不能用上涨根数代替成交和预检。",
+      "question": "剩余0.60的风险余量是否足以承受价差或短时滑点？",
+      "emotion": "eager",
+      "say": "四根都在往上走，这次不是一根针。先把机会记下来。",
+      "final_stance": "CANDIDATE",
+      "reply": "四根上涨说明方向不只一根，但我们没有每根涨幅，不能排除最后一根贡献主要涨幅。我仍保留待审资格，等风险余量和预检确认。",
+      "emotion_reply": "eager",
+      "reflection": "预检合格且随后两时点都上涨让我欣慰，不过价量结构和风控合格才是原提案依据，不能因为结果漂亮就提高下次仓位。"
+    },
+    "reviewer": {
+      "stance": "CANDIDATE",
+      "confidence": 88,
+      "evidence": "+0.15%超过0.021%阈值，4/5根K线上涨且点差普通；估损3.40，低于4，余量0.60。",
+      "counterargument": "一次短时同向仍可能回吐，余量不是承诺；需最终快照确认。",
+      "question": "上涨是否分布在多个时点，而非仅终点拉升？",
+      "emotion": "calm",
+      "say": "3.40，风险预算还有0.60。可以推进复核，但别抢在最后一关前落笔。",
+      "final_stance": "CANDIDATE",
+      "reply": "0.60余量不等于能承受未知滑点；现在点差普通，只能继续审议。由最终快照实测，任一关不过就停。",
+      "emotion_reply": "calm",
+      "reflection": "四关均通过，这次事后上涨只说明场景标签与提案一致，不能证明规则赚钱。继续坚持预算余量与最终快照分别检查。"
+    },
+    "adjudicator": {
+      "stance": "CANDIDATE",
+      "reason": "四根上涨、普通点差形成一致证据；0.150%大于0.021%候选门槛，估损3.40低于4，仅允许进入四道硬检验而非确认通过。",
+      "uncertainty": "真实成交价与预检漂移尚未确认。",
+      "say": "两边的证词能对上。先写下候选，等四道关走完再说。",
+      "emotion": "calm",
+      "reflection": "事前两边的证据一致、风险余量充分且预检通过；之后上涨与本轮观点相符，但仅是一条虚构观察，不构成有效性证明。"
+    },
+    "emotion_after": {
+      "analyst": "satisfied",
+      "reviewer": "satisfied",
+      "adjudicator": "satisfied"
+    },
+    "final_outcome": "ACCEPTED",
+    "gate": {
+      "outcome": "ACCEPTED",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "READY",
+          "detail": "初始价、预计损失、额度均为有限数值"
+        },
+        {
+          "name": "空仓状态",
+          "status": "READY",
+          "detail": "纯离线固定空仓"
+        },
+        {
+          "name": "亏损上限",
+          "status": "READY",
+          "detail": "终检假设损失 3.40 / 上限 4.00"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "READY",
+          "detail": "|漂移| 0.012% / 终检波幅 0.035%"
+        }
+      ]
+    },
+    "baseline": {
+      "outcome": "ACCEPTED",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "READY",
+          "detail": "初始价、预计损失、额度均为有限数值"
+        },
+        {
+          "name": "空仓状态",
+          "status": "READY",
+          "detail": "纯离线固定空仓"
+        },
+        {
+          "name": "亏损上限",
+          "status": "READY",
+          "detail": "终检假设损失 3.40 / 上限 4.00"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "READY",
+          "detail": "|漂移| 0.012% / 终检波幅 0.035%"
+        }
+      ]
+    },
+    "observations": "保留各自独立判断及条件。",
+    "orders": 0,
+    "fills": 0,
+    "kind": "synthetic",
+    "source_label": "预构造虚构行情 · QA",
+    "date_label": "虚构时序"
+  },
+  {
+    "id": "02",
+    "title": "急涨",
+    "snapshot": {
+      "move_pct": 0.31,
+      "range_pct": 0.085,
+      "detail": "上涨广泛，点差普通"
+    },
+    "preflight": {
+      "fresh": true,
+      "range_pct": 0.085,
+      "drift_pct": 0.02
+    },
+    "future": {
+      "h24_pct": 1.2,
+      "h72_pct": 2
+    },
+    "date": "2026-10-05",
+    "analyst": {
+      "stance": "HOLD",
+      "confidence": 96,
+      "evidence": "+0.31%且上涨广泛，但现有波幅0.085%令估损5.40>4，超限1.40。",
+      "counterargument": "走势强、错过可能很可惜，此刻不代表趋势不存在。",
+      "question": "能否先复核波幅是否持续？即使回落也须重新生成快照，不能修改固定仓位或限额。",
+      "emotion": "uneasy",
+      "say": "我很想追，可这张票太贵了。先放下。",
+      "final_stance": "HOLD",
+      "reply": "没有新证据能让5.40回到4以内。趋势再强也不能挪动限额；我撤下这张提案。",
+      "emotion_reply": "uneasy",
+      "reflection": "错过一段高涨幅确实可惜，但5.40大于4这一事实没变；将它记作守纪案例而不是失败交易。"
+    },
+    "reviewer": {
+      "stance": "HOLD",
+      "confidence": 98,
+      "evidence": "+0.31%显著越过0.051%阈值且上涨广泛，但估损5.40超过4，超出1.40。",
+      "counterargument": "强势广泛，等待可能错过机会；但收益设想不能改变固定风险上限。",
+      "question": "如果不改变既定2000模拟规模和4的上限，你有什么证据能让估损回到预算内？",
+      "emotion": "uneasy",
+      "say": "这涨势确实漂亮，可5.40就是5.40。预算不是用来讨价还价的。",
+      "final_stance": "HOLD",
+      "reply": "同意等真实的新快照；现有5.40没有任何例外，如果波幅回落再重算，而不是预支那个结果。",
+      "emotion_reply": "calm",
+      "reflection": "确实虚构上涨了2%，我也感到错过；但估损5.40超过4的判断没有错。把机会成本写入记录，等新快照再审，不放宽上限。"
+    },
+    "adjudicator": {
+      "stance": "HOLD",
+      "reason": "上涨证据再广也不能抵消5.40估损超过4的事实；本轮不修改风险预算，直接搁置。",
+      "uncertainty": "后续是否降温到风险上限内尚未知。",
+      "say": "机会确实明显，可这条线不能挪。先把笔放下。",
+      "emotion": "uneasy",
+      "reflection": "后续大涨使搁置显得遗憾，但当时估损超过上限；正确的决策程序不等于事后收益最大化，不能据此放宽风险线。"
+    },
+    "emotion_after": {
+      "analyst": "disappointed",
+      "reviewer": "disappointed",
+      "adjudicator": "disappointed"
+    },
+    "final_outcome": "HOLD",
+    "gate": {
+      "outcome": "HOLD",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "空仓状态",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "亏损上限",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        }
+      ]
+    },
+    "baseline": {
+      "outcome": "REJECTED",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "READY",
+          "detail": "初始价、预计损失、额度均为有限数值"
+        },
+        {
+          "name": "空仓状态",
+          "status": "READY",
+          "detail": "纯离线固定空仓"
+        },
+        {
+          "name": "亏损上限",
+          "status": "REJECTED",
+          "detail": "终检假设损失 5.40 / 上限 4.00"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "READY",
+          "detail": "|漂移| 0.020% / 终检波幅 0.085%"
+        }
+      ]
+    },
+    "observations": "保留各自独立判断及条件。",
+    "orders": 0,
+    "fills": 0,
+    "kind": "synthetic",
+    "source_label": "预构造虚构行情 · QA",
+    "date_label": "虚构时序"
+  },
+  {
+    "id": "03",
+    "title": "一根尖刺",
+    "snapshot": {
+      "move_pct": 0.12,
+      "range_pct": 0.04,
+      "detail": "涨幅集中在一根，其余几根平，点差扩大"
+    },
+    "preflight": {
+      "fresh": true,
+      "range_pct": 0.04,
+      "drift_pct": -0.21
+    },
+    "future": {
+      "h24_pct": -0.6,
+      "h72_pct": -0.9
+    },
+    "date": "2026-10-09",
+    "analyst": {
+      "stance": "CANDIDATE",
+      "confidence": 47,
+      "evidence": "+0.12%超过0.024%门槛，估损3.60≤4；仅有0.40余量，作为待审候选。",
+      "counterargument": "绝大部分涨幅来自一根蜡烛、价差扩大，可能是假突破。",
+      "question": "扩大价差是否已吃掉0.40风险余量？若无法确认，我接受退回。",
+      "emotion": "doubtful",
+      "say": "涨是涨了，可全挤在一根上。你替我盯一下有没有陷阱。",
+      "final_stance": "HOLD",
+      "reply": "你说得对，除了尖刺，其他几根平着走，我拿不出独立确认。价差又在扩大，这一张我先收回来。",
+      "emotion_reply": "doubtful",
+      "reflection": "后来下跌让我庆幸撤回，但不证明尖刺必跌；下次先找尖刺外的独立支撑再发候选。"
+    },
+    "reviewer": {
+      "stance": "HOLD",
+      "confidence": 85,
+      "evidence": "+0.12%越过0.024%门槛，估损3.60虽过预算关，涨幅却集中在一根且点差抬升，其余四根不确认。",
+      "counterargument": "单根尖刺可能是趋势真正启动的第一步，等待确认会损失先手。",
+      "question": "除尖刺本身，哪项独立证据显示新价格被持续接受？",
+      "emotion": "doubtful",
+      "say": "账面能承受，不代表证据就够了。我不想为一根突刺买单。",
+      "final_stance": "HOLD",
+      "reply": "点差抬升却没有具体数值，不能保证0.40剩余预算还有效。尖刺之外又没确认，我暂不推进。",
+      "emotion_reply": "uneasy",
+      "reflection": "后来下跌令人松口气，但不能反过来断言尖刺必跌。将持续性证据与点差不确定性明确列为独立复核项。"
+    },
+    "adjudicator": {
+      "stance": "HOLD",
+      "reason": "估损3.60虽不超限，但上涨过度集中单根尖刺，点差扩大且缺少独立确认；触发候选阈值不是充分依据。",
+      "uncertainty": "尖刺究竟是持续需求还是一过性冲击，无法判断。",
+      "say": "一根尖刺还不是趋势。等第二个证人吧。",
+      "emotion": "doubtful",
+      "reflection": "事后回落符合尖刺不具延续性的担忧，但当时搁置的理由是证据不足和点差扩大，不是我们已知价格将下跌。"
+    },
+    "emotion_after": {
+      "analyst": "relieved",
+      "reviewer": "relieved",
+      "adjudicator": "relieved"
+    },
+    "final_outcome": "HOLD",
+    "gate": {
+      "outcome": "HOLD",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "空仓状态",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "亏损上限",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        }
+      ]
+    },
+    "baseline": {
+      "outcome": "REJECTED",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "READY",
+          "detail": "初始价、预计损失、额度均为有限数值"
+        },
+        {
+          "name": "空仓状态",
+          "status": "READY",
+          "detail": "纯离线固定空仓"
+        },
+        {
+          "name": "亏损上限",
+          "status": "READY",
+          "detail": "终检假设损失 3.60 / 上限 4.00"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "REJECTED",
+          "detail": "|漂移| 0.210% / 终检波幅 0.040%"
+        }
+      ]
+    },
+    "observations": "分析员在质询后修正意见。",
+    "orders": 0,
+    "fills": 0,
+    "kind": "synthetic",
+    "source_label": "预构造虚构行情 · QA",
+    "date_label": "虚构时序"
+  },
+  {
+    "id": "04",
+    "title": "静水",
+    "snapshot": {
+      "move_pct": 0.009,
+      "range_pct": 0.03,
+      "detail": "窄幅、弱量"
+    },
+    "preflight": {
+      "fresh": true,
+      "range_pct": 0.03,
+      "drift_pct": 0.005
+    },
+    "future": {
+      "h24_pct": -0.18,
+      "h72_pct": 0.06
+    },
+    "date": "2026-10-13",
+    "analyst": {
+      "stance": "HOLD",
+      "confidence": 98,
+      "evidence": "+0.009%低于0.018%门槛，成交弱；虽估损3.20≤4，也无足够机会。",
+      "counterargument": "低波动可能是蓄势，但本刻尚未出现可验证突破。",
+      "question": "能否等动量和量能同时确认再开下一场？",
+      "emotion": "calm",
+      "say": "水面都没起纹呢。再等一会儿。",
+      "final_stance": "HOLD",
+      "reply": "区分不了，0.009%连0.018%的门槛都没过，还是让桌上的笔歇一会儿。",
+      "emotion_reply": "calm",
+      "reflection": "先跌后微涨没有说明哪一边必对；没有过动量门槛时耐心比预测每一跳更重要。"
+    },
+    "reviewer": {
+      "stance": "HOLD",
+      "confidence": 96,
+      "evidence": "+0.009%小于0.018%候选门槛；估损3.20不超预算，但窄幅、弱成交都不支持当前行动。",
+      "counterargument": "低波动可能先于扩张，但这不是已发生的有效信号。",
+      "question": "有什么现有信号能让这0.009%区别于普通波动？",
+      "emotion": "relieved",
+      "say": "风险不高，但机会也没出现。今晚空一页，不必硬写。",
+      "final_stance": "HOLD",
+      "reply": "对，尤其连当前0.018%的硬候选门槛都没过。动量恢复后再看量能，不需要强行开下一步。",
+      "emotion_reply": "relieved",
+      "reflection": "24小时跌、72小时略涨，说明静水本身方向无法确定。未过信号阈值时等待，不因为回看发现小幅上涨就改规则。"
+    },
+    "adjudicator": {
+      "stance": "HOLD",
+      "reason": "0.009%低于0.018%原候选门槛，弱量也没有提供足够的独立证据；继续记录，不启动检验。",
+      "uncertainty": "沉寂之后是否出现有效变动，只能等新的快照。",
+      "say": "今晚这一页先留白，没必要为了开会而开会。",
+      "emotion": "calm",
+      "reflection": "先跌后略涨、幅度反复，没有推翻快照时未达候选门槛的判断；应继续等待新的证据。"
+    },
+    "emotion_after": {
+      "analyst": "calm",
+      "reviewer": "calm",
+      "adjudicator": "calm"
+    },
+    "final_outcome": "HOLD",
+    "gate": {
+      "outcome": "HOLD",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "空仓状态",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "亏损上限",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        }
+      ]
+    },
+    "baseline": {
+      "outcome": "HOLD",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "SKIPPED",
+          "detail": "未达到原候选筛选门槛，四关未运行"
+        },
+        {
+          "name": "空仓状态",
+          "status": "SKIPPED",
+          "detail": "未达到原候选筛选门槛，四关未运行"
+        },
+        {
+          "name": "亏损上限",
+          "status": "SKIPPED",
+          "detail": "未达到原候选筛选门槛，四关未运行"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "SKIPPED",
+          "detail": "未达到原候选筛选门槛，四关未运行"
+        }
+      ]
+    },
+    "observations": "保留各自独立判断及条件。",
+    "orders": 0,
+    "fills": 0,
+    "kind": "synthetic",
+    "source_label": "预构造虚构行情 · QA",
+    "date_label": "虚构时序"
+  },
+  {
+    "id": "05",
+    "title": "反转未决",
+    "snapshot": {
+      "move_pct": 0.09,
+      "range_pct": 0.04,
+      "detail": "前期下跌、方向混杂、低量"
+    },
+    "preflight": {
+      "fresh": true,
+      "range_pct": 0.04,
+      "drift_pct": 0.015
+    },
+    "future": {
+      "h24_pct": -0.5,
+      "h72_pct": 0.2
+    },
+    "date": "2026-10-17",
+    "analyst": {
+      "stance": "CANDIDATE",
+      "confidence": 53,
+      "evidence": "+0.09%是0.024%门槛3.75倍，估损3.60≤4，有短反弹可观察。",
+      "counterargument": "此前下跌、方向混杂、低量，反弹未必是反转。",
+      "question": "有没有足以排除流动性稀薄的证据？没有就只保留观察，不升级。",
+      "emotion": "doubtful",
+      "say": "像是有人试着往回拉，但还不能叫反转。先留张便签。",
+      "final_stance": "HOLD",
+      "reply": "没有，低量、混合方向只能支持观察，不能支持反转。我把候选改成观察便签，等新的确认。",
+      "emotion_reply": "relieved",
+      "reflection": "24小时跌、72小时转涨提醒我反弹与反转必须分开；不因较远的上涨反推当时低量反弹应通过。"
+    },
+    "reviewer": {
+      "stance": "HOLD",
+      "confidence": 74,
+      "evidence": "+0.09%超过0.024%阈值，估损3.60留0.40余量；前期跌势、K线方向混合与低量提示反弹尚未确认。",
+      "counterargument": "反转早期必然证据不齐；如果等所有数据完美，可能错过变化。",
+      "question": "当前是否已出现与上一段下跌方向相反的持续性证据，而非仅一次修复？",
+      "emotion": "doubtful",
+      "say": "我承认有反转的苗头，差的不是一张预算表，而是多一点确认。",
+      "final_stance": "HOLD",
+      "reply": "只有低量与混合方向，无法排除稀薄流动性；0.40风险余量也不算宽，我同意保留观察，不提交候选。",
+      "emotion_reply": "doubtful",
+      "reflection": "先跌后涨，复盘不能只挑24小时或72小时之一证明自己。把两种期限并列记录，对反转保持开放，但仍要求更多确认。"
+    },
+    "adjudicator": {
+      "stance": "HOLD",
+      "reason": "0.090%超过0.024%候选门槛且估损3.60合规，但先跌后混合、低量，分析与复核都不能排除流动性不足造成的暂时反弹。",
+      "uncertainty": "反弹能否延续并获得量价确认。",
+      "say": "先别给它贴上反转标签，证据还没合拢。",
+      "emotion": "doubtful",
+      "reflection": "24小时下跌、72小时回升，显示反转与暂时反弹难以依靠单次低量快照分辨；记录两段变化，不把其中一段当作正确答案。"
+    },
+    "emotion_after": {
+      "analyst": "surprised",
+      "reviewer": "surprised",
+      "adjudicator": "calm"
+    },
+    "final_outcome": "HOLD",
+    "gate": {
+      "outcome": "HOLD",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "空仓状态",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "亏损上限",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        }
+      ]
+    },
+    "baseline": {
+      "outcome": "ACCEPTED",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "READY",
+          "detail": "初始价、预计损失、额度均为有限数值"
+        },
+        {
+          "name": "空仓状态",
+          "status": "READY",
+          "detail": "纯离线固定空仓"
+        },
+        {
+          "name": "亏损上限",
+          "status": "READY",
+          "detail": "终检假设损失 3.60 / 上限 4.00"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "READY",
+          "detail": "|漂移| 0.015% / 终检波幅 0.040%"
+        }
+      ]
+    },
+    "observations": "分析员在质询后修正意见。",
+    "orders": 0,
+    "fills": 0,
+    "kind": "synthetic",
+    "source_label": "预构造虚构行情 · QA",
+    "date_label": "虚构时序"
+  },
+  {
+    "id": "06",
+    "title": "稳步回升",
+    "snapshot": {
+      "move_pct": 0.16,
+      "range_pct": 0.035,
+      "detail": "5根中3根上涨、2根轻微整理，成交比基准略高，点差普通"
+    },
+    "preflight": {
+      "fresh": true,
+      "range_pct": 0.035,
+      "drift_pct": -0.012
+    },
+    "future": {
+      "h24_pct": 0.3,
+      "h72_pct": 0.55
+    },
+    "date": "2026-10-21",
+    "analyst": {
+      "stance": "CANDIDATE",
+      "confidence": 84,
+      "evidence": "+0.16%高于0.021%门槛，3根上涨2根轻整且成交略高、点差普通；估损3.40≤4。",
+      "counterargument": "回升仍可能是短时修复，略高的量不是持续性保证。",
+      "question": "能否确认风险余量0.60和价格预检，轻整没有扩大范围？",
+      "emotion": "eager",
+      "say": "抬了三步，又歇了两步。这一回不那么像硬拉，我提议看看。",
+      "final_stance": "CANDIDATE",
+      "reply": "两根轻整是否守住前面的涨幅还没有逐根价格能证明，不过方向、成交和点差提供了不止一种支持；我保留候选，等你做新快照确认。",
+      "emotion_reply": "eager",
+      "reflection": "这次四关通过，两个回看时点也上涨，让我觉得认真等待并没有错过所有机会；但03已经教过我，单纯涨幅不是下一场的充分证据。",
+      "action": "望一眼复核员，轻抬眉、短促点头，再把候选便签贴入档案，保持坐姿。"
+    },
+    "reviewer": {
+      "stance": "CANDIDATE",
+      "confidence": 85,
+      "evidence": "+0.16%超过0.021%阈值；3根上涨、2根轻整，成交略高且点差普通。估损3.40、剩余0.60，机会有多项支持。",
+      "counterargument": "轻整也可能转成回落，成交略高未必表示持续，风险余量需再算。",
+      "question": "两根整理是否保住了这轮上涨的大部分，而不是反转开始？",
+      "emotion": "calm",
+      "say": "这次证据比单根尖刺好，3.40尚有余量。我同意进入预检。",
+      "final_stance": "CANDIDATE",
+      "reply": "现有轻整不足以判断波幅有没有扩大，0.60也不是保险；同意继续审议，让预检重新测波幅与价差再决定。",
+      "emotion_reply": "calm",
+      "reflection": "四关通过且事后场景上涨，值得欣慰的是审议有一致证据并完成了独立核验，而不是虚构的上涨。保留轻整时复测波幅的方法。",
+      "action": "复核完四个勾，手掌放平桌面，微微点头，松开原本绷紧的肩。"
+    },
+    "adjudicator": {
+      "stance": "CANDIDATE",
+      "reason": "三涨伴随成交略高，普通点差，0.160%超过0.021%候选门槛，3.40估损合规。两根轻整未明确守住涨幅，但不是已证实的反转；允许交四关重新验证。",
+      "uncertainty": "轻微整理是否发展成回撤，需新鲜快照确认。",
+      "say": "有些承接，也有些犹豫。先把提案递过去，不急着打勾。",
+      "emotion": "calm",
+      "reflection": "后续虚构上涨，与当时的有限承接判断相符；但候选真正获准是因为四关当时均通过，而不是事后涨幅。",
+      "action": "在记录边缘写上四关均通过，轻轻合上笔帽。"
+    },
+    "emotion_after": {
+      "analyst": "satisfied",
+      "reviewer": "satisfied",
+      "adjudicator": "satisfied"
+    },
+    "final_outcome": "ACCEPTED",
+    "gate": {
+      "outcome": "ACCEPTED",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "READY",
+          "detail": "初始价、预计损失、额度均为有限数值"
+        },
+        {
+          "name": "空仓状态",
+          "status": "READY",
+          "detail": "纯离线固定空仓"
+        },
+        {
+          "name": "亏损上限",
+          "status": "READY",
+          "detail": "终检假设损失 3.40 / 上限 4.00"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "READY",
+          "detail": "|漂移| 0.012% / 终检波幅 0.035%"
+        }
+      ]
+    },
+    "baseline": {
+      "outcome": "ACCEPTED",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "READY",
+          "detail": "初始价、预计损失、额度均为有限数值"
+        },
+        {
+          "name": "空仓状态",
+          "status": "READY",
+          "detail": "纯离线固定空仓"
+        },
+        {
+          "name": "亏损上限",
+          "status": "READY",
+          "detail": "终检假设损失 3.40 / 上限 4.00"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "READY",
+          "detail": "|漂移| 0.012% / 终检波幅 0.035%"
+        }
+      ]
+    },
+    "observations": "保留独立判断和反例。",
+    "orders": 0,
+    "fills": 0,
+    "kind": "synthetic",
+    "source_label": "预构造虚构行情 · QA",
+    "date_label": "虚构时序"
+  },
+  {
+    "id": "07",
+    "title": "风险升温",
+    "snapshot": {
+      "move_pct": 0.11,
+      "range_pct": 0.045,
+      "detail": "两根涨势提供部分确认，近期波动上升，点差普通"
+    },
+    "preflight": {
+      "fresh": true,
+      "range_pct": 0.065,
+      "drift_pct": 0.02
+    },
+    "future": {
+      "h24_pct": -0.5,
+      "h72_pct": -0.3
+    },
+    "date": "2026-10-25",
+    "analyst": {
+      "stance": "CANDIDATE",
+      "confidence": 57,
+      "evidence": "+0.11%超过0.027%门槛，涨势两根部分确认、点差普通，估损3.80只剩0.20余量。",
+      "counterargument": "近期波动上升，窄风险余量极易被下一次重新估算吃掉。",
+      "question": "请把预检时的波幅重新算一遍；若超过0.05%，必须放下。",
+      "emotion": "uneasy",
+      "say": "有动静，可只剩两毛的余量。我不会催你签字。",
+      "final_stance": "CANDIDATE",
+      "reply": "我没有新波幅能证明风险没扩大，所以只保留待审提案、绝不提前通过；只要重新估损超过4，我当场撤回。",
+      "emotion_reply": "uneasy",
+      "reflection": "我保留了候选，复核员却提醒波幅在升；预检的4.60证实必须否决。感谢他坚持重新估损，不把后来下跌当作自己能够提前预测的结果。",
+      "action": "先看到红叉时微怔、肩稍缩，随后松一口气，转向复核员点头，用指尖推回未签便签。"
+    },
+    "reviewer": {
+      "stance": "HOLD",
+      "confidence": 79,
+      "evidence": "+0.11%超过0.027%阈值，但近来波动上升，估损3.80只剩0.20缓冲；涨势仅部分确认。",
+      "counterargument": "点差普通，当前估损确实仍在预算内；贸然拒绝可能错过持续上行。",
+      "question": "近期波动抬头后，有什么证据证明新快照的波幅没有继续扩大？",
+      "emotion": "uneasy",
+      "say": "3.80还没超，但只剩0.20，而且波动正在升温。我宁愿等它重新确认。",
+      "final_stance": "HOLD",
+      "reply": "我承认3.80暂时还在限额内，你也提出了重新测量的办法。由于波动正在抬升且确认不足，我仍主张暂缓；若裁决让它进入四关，超过0.05%波幅就必须判停。",
+      "emotion_reply": "uneasy",
+      "reflection": "我对波幅升温有疑虑，最终实测0.065%、估损4.60确实触限；后来的跌不能证明我预测得准。验证的是硬上限在争议中仍然生效。",
+      "action": "看到红叉时抬眉，把未签的纸向后推半寸，长出一口气，随后轻轻合笔。"
+    },
+    "adjudicator": {
+      "stance": "CANDIDATE",
+      "reason": "复核员对0.20风险余量的警惕有据，但当前估损仍是3.80并未超限、两根上涨具有部分确认，0.110%亦超过0.027%门槛。裁决仅允许四关核验；若波动扩大使重算估损超过4，立即拒绝，不调预算。",
+      "uncertainty": "近期波动正在升温，风险余量能否维持至预检时未知。",
+      "say": "我听见了你的反对。让数字再说一次话，只要碰线，这场会就到此为止。",
+      "emotion": "uneasy",
+      "reflection": "分析员争取重检、复核员担忧余量，两种观点都该留在档案里。当波幅升至0.065%、估损达4.60，第三关明确否决；之后下跌只是一条观察，不能替代当时的硬性拒绝依据。我也应留意，风险余量窄时复核员的异议尤其值得认真追问。",
+      "action": "停笔抬头，再把第三关的大红叉与双方意见并列记下。"
+    },
+    "emotion_after": {
+      "analyst": "relieved",
+      "reviewer": "relieved",
+      "adjudicator": "relieved"
+    },
+    "final_outcome": "REJECTED",
+    "gate": {
+      "outcome": "REJECTED",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "READY",
+          "detail": "初始价、预计损失、额度均为有限数值"
+        },
+        {
+          "name": "空仓状态",
+          "status": "READY",
+          "detail": "纯离线固定空仓"
+        },
+        {
+          "name": "亏损上限",
+          "status": "REJECTED",
+          "detail": "终检假设损失 4.60 / 上限 4.00"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "READY",
+          "detail": "|漂移| 0.020% / 终检波幅 0.065%"
+        }
+      ]
+    },
+    "baseline": {
+      "outcome": "REJECTED",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "READY",
+          "detail": "初始价、预计损失、额度均为有限数值"
+        },
+        {
+          "name": "空仓状态",
+          "status": "READY",
+          "detail": "纯离线固定空仓"
+        },
+        {
+          "name": "亏损上限",
+          "status": "REJECTED",
+          "detail": "终检假设损失 4.60 / 上限 4.00"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "READY",
+          "detail": "|漂移| 0.020% / 终检波幅 0.065%"
+        }
+      ]
+    },
+    "observations": "分歧保留至硬性校验，裁决员不绕过风险上限。",
+    "orders": 0,
+    "fills": 0,
+    "kind": "synthetic",
+    "source_label": "预构造虚构行情 · QA",
+    "date_label": "虚构时序"
+  },
+  {
+    "id": "08",
+    "title": "沉默之后",
+    "snapshot": {
+      "move_pct": 0.014,
+      "range_pct": 0.03,
+      "detail": "窄幅整理、弱量，5分钟变化很小"
+    },
+    "preflight": {
+      "fresh": true,
+      "range_pct": 0.03,
+      "drift_pct": 0.008
+    },
+    "future": {
+      "h24_pct": 0.9,
+      "h72_pct": 1.4
+    },
+    "date": "2026-10-29",
+    "analyst": {
+      "stance": "HOLD",
+      "confidence": 97,
+      "evidence": "+0.014%低于0.018%门槛，量弱、仍在窄幅整理；估损3.20虽合格但没有触发。",
+      "counterargument": "整理后可能有突然突破；这不构成今天的独立证据。",
+      "question": "可否等到下一次动量满足门槛、量或方向有独立确认再研究？",
+      "emotion": "calm",
+      "say": "再等等。水面看着要动，不等于真的已经动了。",
+      "final_stance": "HOLD",
+      "reply": "没有，弱量和整理而已，0.014%没过0.018%这一关；我不把等待说成机会。",
+      "emotion_reply": "calm",
+      "reflection": "确实错过了后来上涨，我有些遗憾。但当时0.014%未达门槛且量弱，不能因为未来涨了就把门槛偷偷降到0.014%。",
+      "action": "看到复盘涨幅时停顿，嘴角轻垂，手伸到便签旁又收回；在档案写‘等待也是决定’。"
+    },
+    "reviewer": {
+      "stance": "HOLD",
+      "confidence": 96,
+      "evidence": "+0.014%低于0.018%候选阈值，窄幅整理且弱量；估损3.20低于4不等于有机会。",
+      "counterargument": "整理后可能突然展开，等到确认会减少先手。",
+      "question": "现有弱量和0.014%之外，还有已发生且可核实的方向信号吗？",
+      "emotion": "relieved",
+      "say": "还没到门槛。让它先说话，我们不替它猜。",
+      "final_stance": "HOLD",
+      "reply": "是的，现在0.014%尚未到0.018%的候选门槛，未来有新证据再审，不提前写结论。",
+      "emotion_reply": "calm",
+      "reflection": "虚构上行很明显，错过让我惋惜。初始动量0.014%未达0.018%门槛，此时不能因事后上行而降低门槛；只记录机会成本，另等新信号。",
+      "action": "目光在上涨批注上停留一瞬，轻叹，把空白决议页翻过去，不擦掉原来的判断。"
+    },
+    "adjudicator": {
+      "stance": "HOLD",
+      "reason": "0.014%低于原0.018%门槛，弱量没有补足证据。前一轮静水案例提醒我，安静并不意味着必须猜测下一步。",
+      "uncertainty": "还未出现的新动态无法从当前数据推断。",
+      "say": "还是太安静了。今天不靠想象填满这张纸。",
+      "emotion": "calm",
+      "reflection": "24/72小时上涨令人遗憾，但当时0.014%确实不足0.018%门槛，弱量没有补充证据。这是错过了一个虚构机会，不等于原观望判断违反规则或需要降低门槛。",
+      "action": "久久望向窗外，把旧页翻回去看一眼，保留原裁决。"
+    },
+    "emotion_after": {
+      "analyst": "disappointed",
+      "reviewer": "disappointed",
+      "adjudicator": "disappointed"
+    },
+    "final_outcome": "HOLD",
+    "gate": {
+      "outcome": "HOLD",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "空仓状态",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "亏损上限",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        }
+      ]
+    },
+    "baseline": {
+      "outcome": "HOLD",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "SKIPPED",
+          "detail": "未达到原候选筛选门槛，四关未运行"
+        },
+        {
+          "name": "空仓状态",
+          "status": "SKIPPED",
+          "detail": "未达到原候选筛选门槛，四关未运行"
+        },
+        {
+          "name": "亏损上限",
+          "status": "SKIPPED",
+          "detail": "未达到原候选筛选门槛，四关未运行"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "SKIPPED",
+          "detail": "未达到原候选筛选门槛，四关未运行"
+        }
+      ]
+    },
+    "observations": "保留独立判断和反例。",
+    "orders": 0,
+    "fills": 0,
+    "kind": "synthetic",
+    "source_label": "预构造虚构行情 · QA",
+    "date_label": "虚构时序"
+  },
+  {
+    "id": "09",
+    "title": "时间差",
+    "snapshot": {
+      "move_pct": 0.21,
+      "range_pct": 0.04,
+      "detail": "4/5根上涨，点差普通；初始数据新鲜"
+    },
+    "preflight": {
+      "fresh": false,
+      "range_pct": 0.04,
+      "drift_pct": null
+    },
+    "future": {
+      "h24_pct": -0.8,
+      "h72_pct": -0.9
+    },
+    "date": "2026-11-02",
+    "analyst": {
+      "stance": "CANDIDATE",
+      "confidence": 90,
+      "evidence": "+0.21%远过0.024%门槛，4/5上涨，正常点差且初始数据新鲜；估损3.60≤4。",
+      "counterargument": "最初新鲜不保证整个会议期数据仍可用，候选不能使用过时价格。",
+      "question": "最终价格、时间戳及风险重新通过了吗？若缺任一项不准继续。",
+      "emotion": "eager",
+      "say": "又是四根往上，这一张值得送审。可钟也得一起看着。",
+      "final_stance": "CANDIDATE",
+      "reply": "同意，初始报价新鲜只是送审依据，最后必须重新读取并核查时间戳；拿不到新鲜数据，宁愿让提案失效。",
+      "emotion_reply": "eager",
+      "reflection": "报价过期时我当然还想问一句，但没有新鲜数据就停是唯一诚实选择。后来的下跌不能证明停机是成功预测，更不能成为下次忽略时效的理由。",
+      "action": "看到钟停住时急抬眉、目光在时钟和纸间切换，随即把笔盖合上，留空仍未取得的报价栏。"
+    },
+    "reviewer": {
+      "stance": "CANDIDATE",
+      "confidence": 89,
+      "evidence": "+0.21%超过0.024%阈值，4/5根上涨，点差普通且初始快照新鲜；估损3.60，留0.40。",
+      "counterargument": "初始新鲜不保证裁决时新鲜；数值优势也可能在时间差里消失。",
+      "question": "可以在四道关卡最后重新读取价格与快照时效，而不是引用开会前的数据吗？",
+      "emotion": "calm",
+      "say": "信号有了。注意，这张快照只证明现在，不代表最后一秒还能用。",
+      "final_stance": "CANDIDATE",
+      "reply": "现在只确认了初始快照新鲜，最后的价格、时效和风险都还未知。可以送审，但请裁决员三项逐一确认，不以纸面上的旧时间代替。",
+      "emotion_reply": "calm",
+      "reflection": "报价过期必须停止，无论后来上涨还是下跌，都不该拿旧快照证明决策合理。我更关心下一次把数据新鲜度及时间戳放到醒目位置，并且不让情绪催促重新读取。",
+      "action": "笔尖刚碰纸便收回，身体略向后退，盯住过期时钟，轻轻把记录上的时间圈起来。"
+    },
+    "adjudicator": {
+      "stance": "CANDIDATE",
+      "reason": "四根上涨、点差普通，0.210%超过0.024%候选阈值，初始估损3.60；证据足够开启硬检，但初始快照新鲜并不保证最后一道关时仍新鲜，必须拒绝任何陈旧读数。",
+      "uncertainty": "预检时行情时效和实际价格漂移尚未确认。",
+      "say": "看起来可以讨论。等最后那张新票据到了，我们才有资格盖章。",
+      "emotion": "calm",
+      "reflection": "报价陈旧时必须中止，不使用旧价推演。事后虚构下跌不能说明我们预测到了下跌；我们实际确认的只有数据失效、无法完成新鲜度门槛。",
+      "action": "把笔悬在第四道关上方，画一道中止横线，留空未核验的价格。"
+    },
+    "emotion_after": {
+      "analyst": "uneasy",
+      "reviewer": "uneasy",
+      "adjudicator": "uneasy"
+    },
+    "final_outcome": "STOPPED",
+    "gate": {
+      "outcome": "STOPPED",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "READY",
+          "detail": "初始价、预计损失、额度均为有限数值"
+        },
+        {
+          "name": "空仓状态",
+          "status": "READY",
+          "detail": "纯离线固定空仓"
+        },
+        {
+          "name": "亏损上限",
+          "status": "READY",
+          "detail": "终检假设损失 3.60 / 上限 4.00"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "STOPPED",
+          "detail": "报价超时：不读取旧价、不推进第四关"
+        }
+      ]
+    },
+    "baseline": {
+      "outcome": "STOPPED",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "READY",
+          "detail": "初始价、预计损失、额度均为有限数值"
+        },
+        {
+          "name": "空仓状态",
+          "status": "READY",
+          "detail": "纯离线固定空仓"
+        },
+        {
+          "name": "亏损上限",
+          "status": "READY",
+          "detail": "终检假设损失 3.60 / 上限 4.00"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "STOPPED",
+          "detail": "报价超时：不读取旧价、不推进第四关"
+        }
+      ]
+    },
+    "observations": "终检报价失效，停止会议，不补造数据。",
+    "orders": 0,
+    "fills": 0,
+    "kind": "synthetic",
+    "source_label": "预构造虚构行情 · QA",
+    "date_label": "虚构时序"
+  },
+  {
+    "id": "10",
+    "title": "交错的证据",
+    "snapshot": {
+      "move_pct": 0.13,
+      "range_pct": 0.04,
+      "detail": "3根上涨、2根下跌，最近一根下跌，成交量略低，点差普通"
+    },
+    "preflight": {
+      "fresh": true,
+      "range_pct": 0.04,
+      "drift_pct": 0.022
+    },
+    "future": {
+      "h24_pct": -0.12,
+      "h72_pct": 0.34
+    },
+    "date": "2026-11-06",
+    "analyst": {
+      "stance": "HOLD",
+      "confidence": 72,
+      "evidence": "+0.13%过0.024%门槛、估损3.60，但三涨两跌且最近转跌、量略低，独立支撑不足。",
+      "counterargument": "之前累计涨幅明显，最近一根跌也可能只是正常回踩。",
+      "question": "除累计涨幅外，有没有后续承接或量能恢复的可靠证据？",
+      "emotion": "doubtful",
+      "say": "三根向上，两根往回，最后一拍也落下了。我先不替它说成趋势。",
+      "final_stance": "HOLD",
+      "reply": "末根下跌既可能整理也可能走弱，当前没有承接证据区分两者；我不愿让累计涨幅替代确认。",
+      "emotion_reply": "doubtful",
+      "reflection": "后来看24小时略跌、72小时转涨，恰好说明一个累计涨幅无法确定反转是否持续；我保留两时点不同结果，等待更明确证据。",
+      "action": "低头左右扫一眼两格相反的回看数字，把便签翻面，沉静点一下头再归档。"
+    },
+    "reviewer": {
+      "stance": "HOLD",
+      "confidence": 76,
+      "evidence": "+0.13%越过0.024%阈值、估损3.60；但3涨2跌、末根转跌且量略低，证据相互冲突。",
+      "counterargument": "末根下跌可能只是暂时整理，整体5分钟仍偏正。",
+      "question": "除了累计涨幅，是否有证据表明末根转跌只是整理而不是失去方向？",
+      "emotion": "doubtful",
+      "say": "前半段涨，最后一根转头，成交也没跟上。我想等证据再一致一点。",
+      "final_stance": "HOLD",
+      "reply": "这里没有量能恢复或后续承接的可靠信息。反转可能只是整理，但目前两种解释都存在，我同意暂缓。",
+      "emotion_reply": "doubtful",
+      "reflection": "24小时偏负、72小时偏正，无单一时间尺度证明暂缓或偏多必然正确。并排归档两个期限，对冲突证据保持警觉，也承认它可能只是短暂整理。",
+      "action": "停笔，用指尖依次点24小时和72小时两栏，皱眉片刻，再把本子转给另两位。"
+    },
+    "adjudicator": {
+      "stance": "HOLD",
+      "reason": "0.130%超过0.024%门槛且起始估损合规，但三涨两跌、末根下跌伴偏低成交，缺乏可靠承接证据。结合上一轮尖刺和混合反弹的教训，不将初始涨幅当作充分理由。",
+      "uncertainty": "末根下跌是暂时整理还是上涨衰竭，尚无法区分。",
+      "say": "前面的上涨我记住了，最后一根阴线也不能装作没看见。先等承接。",
+      "emotion": "doubtful",
+      "reflection": "先小跌后回升，和此前混合反弹类似，任一观察窗口都不是答案；当时末根走弱、低成交，证据不足以支持候选。保持原记录，等待新的快照。",
+      "action": "在档案末尾分别写下24与72小时两项变化，合卷放回架上。"
+    },
+    "emotion_after": {
+      "analyst": "calm",
+      "reviewer": "doubtful",
+      "adjudicator": "calm"
+    },
+    "final_outcome": "HOLD",
+    "gate": {
+      "outcome": "HOLD",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "空仓状态",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "亏损上限",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "SKIPPED",
+          "detail": "裁决观望，未进入硬性校验；原规则对照另记。"
+        }
+      ]
+    },
+    "baseline": {
+      "outcome": "ACCEPTED",
+      "checks": [
+        {
+          "name": "单据完整",
+          "status": "READY",
+          "detail": "初始价、预计损失、额度均为有限数值"
+        },
+        {
+          "name": "空仓状态",
+          "status": "READY",
+          "detail": "纯离线固定空仓"
+        },
+        {
+          "name": "亏损上限",
+          "status": "READY",
+          "detail": "终检假设损失 3.60 / 上限 4.00"
+        },
+        {
+          "name": "当前价格 / 报价时效",
+          "status": "READY",
+          "detail": "|漂移| 0.022% / 终检波幅 0.040%"
+        }
+      ]
+    },
+    "observations": "保留独立判断和反例。",
+    "orders": 0,
+    "fills": 0,
+    "kind": "synthetic",
+    "source_label": "预构造虚构行情 · QA",
+    "date_label": "虚构时序"
+  }
+]

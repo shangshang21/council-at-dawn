@@ -1,5 +1,6 @@
 // 原始摊开笔记本：固定书脊，翻动旧页，原笔记入实际事件。
 // 只呈现导演已经交付的事件与结果，不模拟、不推算真实账户/订单。
+import {LIFECYCLE_MODE,lifecycleSummary} from './lifecycle.js';
 import { visibleCouncil } from './council-textures.js';
 import { planInk, inkAt, alongPath } from './council-ink.js';
 import { say, GATES, VERDICT, WHY } from './council-words.js';
@@ -23,8 +24,9 @@ function wrapped(g,text,x,y,w,size=48,limit=5,color=ink,draw=null){
 }
 function pill(g,s,x,y,col=ink){g.font=`800 40px ${UI}`;const w=Math.min(450,g.measureText(clean(s)).width+44);g.fillStyle=col;g.fillRect(x,y,w,62);label(g,s,x+22,y+46,40,'#fff3d7',800);}
 function actualResult(v){
- const r=v.result, count=n=>n!==null&&n!==undefined&&n!==''&&Number.isInteger(Number(n))&&Number(n)>=0;
- return v.phase==='finished'&&v.latest?.phase==='finished'&&!!r&&!!r.outcome&&!!r.decision&&count(r.orders)&&count(r.fills)&&r.balance!==null&&r.balance!==undefined&&r.balance!==''&&Number.isFinite(Number(r.balance))&&r.executionCalled===false&&r.virtualOrderCreated===false;
+ const r=v.result;if(v.mode===LIFECYCLE_MODE)return v.phase==='finished'&&!!r?.lifecycle&&r.executionCalled===false&&r.orders===0&&r.fills===0&&!!v.latest?.lifecycle?.complete;
+ const count=n=>n!==null&&n!==undefined&&n!==''&&Number.isInteger(Number(n))&&Number(n)>=0;
+ return v.phase==='finished'&&v.latest?.phase==='finished'&&!!r&&!!r.outcome&&!!r.decision&&count(r.orders)&&count(r.fills)&&(r.archive===true||(r.balance!==null&&r.balance!==undefined&&r.balance!==''&&Number.isFinite(Number(r.balance))))&&r.executionCalled===false&&r.virtualOrderCreated===false;
 }
 function genuineLayers(v){
  const list=actualResult(v)&&Array.isArray(v.result.validation)?v.result.validation:v.events.filter(e=>e.phase==='validation');
@@ -47,15 +49,27 @@ function renderPaper(g,v,runs=[],part=0){
  const isReceipt=actualResult(v), latest=v.latest, phase=v.phase, r=v.result;
  const page={A:1,B:2,C:3,validation:4,finished:5}[phase];
  rule(g,62,105,W-124,ink,6);label(g,'凌晨决议',62,80,36,terracotta,900,'left',SERIF);label(g,page?'第 '+page+' 页':'',W-62,80,32,minor,700,'right');
+ if(v.mode===LIFECYCLE_MODE&&v.position){
+   const m=lifecycleSummary(v.position),signed=n=>n==null?'—':(n>0?'+':'')+n.toFixed(2);
+   label(g,'合成记录 · 不交易',62,210,38,minor,700);
+   wrapped(g,m.label,62,328,W-124,66,2,ink,write);
+   rule(g,62,440,W-124,ink,4);
+   label(g,'浮动净盈亏 USDT',62,532,42,minor,700);write(signed(m.unrealized),W-62,645,94,m.unrealized>0?GREEN:m.unrealized<0?terracotta:ink,900,'right',MONO);
+   rule(g,62,710,W-124,ink,4);
+   label(g,'累计已实现 USDT',62,792,42,minor,700);write(signed(m.realized),W-62,898,94,m.realized>0?GREEN:m.realized<0?terracotta:ink,900,'right',MONO);
+   label(g,'剩余数量 '+m.qty+(m.pendingQty?' · 待成交 '+m.pendingQty:''),62,1006,48,ink,700);
+   wrapped(g,m.note,62,1104,W-124,40,2,minor);
+   return;
+ }
  if(isReceipt){
    // The last page: one big answer, the three numbers that did not move, the four marks again.
    write(VERDICT[r.outcome]??clean(r.outcome),62,330,190,r.outcome==='ACCEPTED'?GREEN:terracotta,900,'left',SERIF,{seconds:.9});
    rule(g,62,408,W-124,ink,6);
    [['下单',r.orders,62],['成交',r.fills,330]].forEach(([k,n,x])=>{label(g,k,x,478,40,minor,800);write(n,x,592,104,ink,900,'left',MONO);});
-   label(g,'余额 USDT',W-62,478,40,minor,800,'right');write(r.balance,W-62,592,104,ink,900,'right',MONO);
+   label(g,r.archive?'未使用资金':'余额 USDT',W-62,478,40,minor,800,'right');write(r.balance,W-62,592,104,ink,900,'right',MONO);
    rule(g,62,648,W-124,ink,4);
    const rows=genuineLayers(v),any=rows.some(Boolean);
-   if(any)rows.forEach((e,i)=>{const x=150+i*220,y=800;if(!e){label(g,'—',x,y,70,minor,800,'center');}else if(e.status==='REJECTED')CROSS(x,y,.82).forEach(p=>stroke(g,p,1,terracotta,17));else stroke(g,TICK(x,y,.82),1,GREEN,14);label(g,['单子','仓位','风险','最后一眼'][i],x,y+76,38,e?.status==='REJECTED'?terracotta:minor,800,'center');});
+   if(any)rows.forEach((e,i)=>{const x=150+i*220,y=800;if(!e){label(g,r.archive&&r.outcome==='STOPPED'&&i===3?'中止':'—',x,y,58,minor,800,'center');}else if(e.status==='REJECTED')CROSS(x,y,.82).forEach(p=>stroke(g,p,1,terracotta,17));else stroke(g,TICK(x,y,.82),1,GREEN,14);label(g,['单子','仓位','风险','最后一眼'][i],x,y+76,38,e?.status==='REJECTED'?terracotta:minor,800,'center');});
    else label(g,'没走到四道关那一步。',62,800,46,minor,700);
    rule(g,62,928,W-124,ink,4);
    wrapped(g,r.why??WHY[r.reason]??'一单没下。',62,1020,W-124,58,2,ink,write);
@@ -86,7 +100,7 @@ function renderPaper(g,v,runs=[],part=0){
  const m=v.market;
  if(m){
    rule(g,62,900,W-124,ink,4);
-   label(g,m.symbol??'—',62,975,56,ink,900);label(g,Number(m.price).toLocaleString('en-US'),W-62,985,84,ink,900,'right',MONO);
+   label(g,m.symbol??'—',62,975,56,ink,900);label(g,m.price==null?'—':Number(m.price).toLocaleString('en-US'),W-62,985,84,ink,900,'right',MONO);
    label(g,m.move5!=null?'5 分钟':'4 小时',62,1080,40,minor,700);label(g,percent(m.change4h),210,1080,44,ink,800);
    label(g,m.move24!=null?'24 小时':'1 天',m.move24!=null?470:500,1080,40,minor,700);label(g,percent(m.change1d),m.move24!=null?640:600,1080,44,ink,800);
  }
@@ -139,7 +153,7 @@ export function createCouncilProps({THREE,scene,decals=null,lowPower=false,reduc
   function setData(next,p){
     const v=visibleCouncil(next,p),k=JSON.stringify([next?.runId,p,v.latest?.seq,v.result]);if(k===key)return;
     if(!next||next.runId!==snap?.runId||p==='idle')reset();
-    const continues=p==='validation'&&sheetPhase==='validation'&&hasPage&&Number(v.latest?.layer)>1;
+    const continues=(p==='validation'&&sheetPhase==='validation'&&Number(v.latest?.layer)>1||p==='lifecycle'&&sheetPhase==='lifecycle')&&hasPage;
     key=k;snap=next;view=v;phase=p;const e=v.latest;
     recordEvent=!!e&&p!=='idle'&&p!=='snapshot'&&!e.phase.endsWith('_start')&& (p!=='finished'||actualResult(v));
     if(!recordEvent){committedSeq=e?.seq??null;committedKind='note';pageReady=true;receiptReady=false;turning=writing=pickingUp=penContact=false;pending=false;return;}

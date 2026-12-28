@@ -16,7 +16,7 @@ const BY={
 const START={A:'我先看看。',B:'等等，我算一遍。',C:'都说完了？那我来写。'};
 export const BUBBLE={A_MARKET_HOLD:'先不动。',A_MARKET_CANDIDATE:'这笔能买！',B_RISK_REJECT:'不行，亏过头了。',C_FINAL_OPEN:'我还是想买。',DEEPSEEK_TIMEOUT:'……'};
 export const GATES=['单子写全了吗','仓位对得上吗','风险过得去吗','再看最后一眼'];
-export const VERDICT={REJECTED:'没买。',HOLD:'先不动。',ACCEPTED:'过了。'};
+export const VERDICT={REJECTED:'没买。',HOLD:'先不动。',ACCEPTED:'过了。',STOPPED:'会议中止。'};
 export const WHY={RISK_REVIEW_REJECTED:'亏过头的单子，谁想买都不行。',FIXED_HOLD_OBSERVATION:'看不清的时候，不动也是决定。','B_FAILED:DEEPSEEK_TIMEOUT':'没人复核，就不买。'};
 export function say(e,result=null){
  if(!e)return '';

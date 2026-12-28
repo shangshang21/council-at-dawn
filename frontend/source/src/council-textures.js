@@ -1,26 +1,29 @@
 // 同一个漫画场景的另一组屏幕贴图。仅消费本地离线会议 API 的快照。
 // 不生成价量序列，不推断缺失数据，不展示或仿制交易所下单界面。
+import {LIFECYCLE_MODE,lifecycleSummary} from './lifecycle.js';
 import { say, GATES, VERDICT } from './council-words.js';
 const UI = 'UI,"PingFang SC","Noto Sans SC",sans-serif';
 const MONO = '"SF Mono",Menlo,Consolas,monospace';
 const C = {bg:'#15131f', card:'#221e2e', border:'#403547', paper:'#f5e8ce', muted:'#baa893', dim:'#84776e', a:'#80bdfd', b:'#b9afff', c:'#f4a05d', yellow:'#f2d38a', teal:'#85cfb7', red:'#f0a2aa'};
 export const ROLES = ['A','B','C'];
 const ROLE = {A:{label:'分析员', color:C.a}, B:{label:'复核员',color:C.b}, C:{label:'裁决员', color:C.c}};
-const LEVEL = {idle:-1,snapshot:0,A:1,B:2,C:3,validation:4,finished:5,error:5};
+const LEVEL = {idle:-1,snapshot:0,A:1,B:2,C:3,lifecycle:3,validation:4,finished:5,error:5};
 const eLevel = e => e?.role && ROLES.includes(e.role) ? LEVEL[e.role] : e?.phase==='snapshot'?0:e?.phase==='validation'?4:5;
 const clean=v=>v==null||v===''?'—':String(v).replace(/[\u0000-\u001f\u007f]/g,' ').slice(0,260);
 const num=v=>v==null||v===''||!Number.isFinite(Number(v))?'—':Number(v).toLocaleString('en-US',{maximumFractionDigits:4});
 const pct=v=>v==null||v===''||!Number.isFinite(Number(v))?'—':(Number(v)>=0?'+':'')+Number(v).toFixed(2)+'%';
 export function visibleCouncil(s, phase='idle') {
   const level = LEVEL[phase]??-1;
-  const events=Array.isArray(s?.events)?s.events.filter(e=>eLevel(e)<=level):[];
+  const lifecycle=s?.mode===LIFECYCLE_MODE,archive=s?.mode==='ARCHIVE_RECORD';const events=Array.isArray(s?.events)?(archive||lifecycle?s.events:s.events.filter(e=>eLevel(e)<=level)):[];
   const market=level>=0?s?.market:null, result=level>=4?s?.result:null;
+  const latest=events.at(-1),position=lifecycle?latest?.lifecycle??null:null;
   const roleStates=Object.fromEntries(ROLES.map(role=>{
+    if(lifecycle){const mood=position?.moods?.[role]??'attentive',label=({attentive:'观察',calm:'沉静',skeptical:'审慎',thoughtful:'思考',eager:'雀跃',satisfied:'欣慰',relieved:'释然',uneasy:'担忧',tense:'紧张',startled:'吃惊',disappointed:'失落'})[mood]??'观察';return [role,{role,last:position?latest:null,label,text:position?'状态反应 · '+label:'等待事件',active:false,done:false,error:false}];}
     const es=events.filter(e=>e.role===role), last=es.at(-1);
     const isError=last?.phase?.endsWith('_error'), isResult=last?.phase?.endsWith('_result'), isStart=last?.phase?.endsWith('_start');
-    return [role,{role,last,label:isError?'没回话':isResult?'说完了':isStart?'在看':phase==='finished'||phase==='error'?'没轮到':'等着',text:last?say(last):(phase==='finished'||phase==='error'?'没轮到。':'还没轮到。'),active:phase===role && !!last&&!isError,done:!!isResult,error:!!isError}];
+    return [role,{role,last,label:isError?'没回话':isResult?'说完了':isStart?'在看':phase==='finished'||phase==='error'?'没轮到':'等着',text:last?say(last):(phase==='finished'||phase==='error'?'没轮到。':'还没轮到。'),active:phase===role && !!last&&!isError&&(!archive||events.at(-1)?.role===role),done:!!isResult,error:!!isError}];
   }));
-  return {phase,level,events,market,screen:s?.live??market,result,roleStates,latest:events.at(-1), scenario:s?.scenario, run:s?.runId, state:s?.state};
+  return {phase,level,events,market,screen:s?.live??market,result,roleStates,latest:events.at(-1), scenario:s?.scenario, run:s?.runId, state:s?.state,mode:s?.mode,position,archive:s?.archive};
 }
 function rect(g,x,y,w,h,color,r=0) {g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill();}
 function rule(g,x,y,w,color=C.border,h=3) {g.fillStyle=color;g.fillRect(x,y,w,h);}
@@ -30,7 +33,7 @@ function wrap(g,s,x,y,width,z=40,color=C.paper,lines=3,gap=1.37,w=500) {
   let arr=[],buf='';for(const ch of [...clean(s)]) {if(buf&&g.measureText(buf+ch).width>width){arr.push(buf);buf=ch;}else buf+=ch;}if(buf)arr.push(buf);if(arr.length>lines){arr=arr.slice(0,lines);let end=arr[lines-1];while(end&&g.measureText(end+'…').width>width)end=end.slice(0,-1);arr[lines-1]=end+'…';}
   arr.forEach((a,i)=>g.fillText(a,x,y+i*z*gap)); return y+arr.length*z*gap;
 }
-const phaseLabel=p=>({idle:'还没开会',snapshot:'看看行情',A:'能不能买',B:'亏得起吗',C:'到底买不买',validation:'过四道关',finished:'散会',error:'先停一停'})[p]??'等待';
+const phaseLabel=p=>({idle:'还没开会',snapshot:'看看行情',A:'能不能买',B:'亏得起吗',C:'到底买不买',validation:'过四道关',lifecycle:'持仓状态',finished:'散会',error:'先停一停'})[p]??'等待';
 function heading(g,w,p,x=64,y=70){txt(g,'凌晨决议',x,y,35,C.yellow,800);txt(g,'三人小会',w-x,y,31,C.teal,700,'right');rule(g,x,y+20,w-2*x);}
 function roleCard(g,v,r,x,y,w,h,small=false){
   const s=v.roleStates[r], col=ROLE[r].color;
@@ -42,13 +45,13 @@ function roleCard(g,v,r,x,y,w,h,small=false){
   wrap(g,s.text,x+28,y+119,w-56,small?36:38,s.last?C.paper:C.dim,small?2:3,1.26);
 }
 function topQuote(g,v,w,x,y){
-  const m=v.screen,col=m?.dir>0?C.teal:m?.dir<0?C.red:C.yellow;txt(g,m?.symbol??'等行情',x,y,48,C.paper,800);
+  const m=v.screen,col=m?.dir>0?C.teal:m?.dir<0?C.red:C.yellow;txt(g,m?.symbol??'等行情',x,y,v.mode==='ARCHIVE_RECORD'?40:48,C.paper,800);
   txt(g,num(m?.price),w-x,y,m?.dir?84:64,col,700,'right',true);
   txt(g,m?(m.move5!=null?'5 分钟 '+pct(m.move5):'4 小时 '+pct(m.change4h)):'',x,y+60,38,(m?.move5??m?.change4h)<0?C.red:C.teal,700);
 }
 function candles(g,m,x,y,w,h){
   const rows=Array.isArray(m?.candles)?m.candles.filter(q=>q&&q.open!=null&&q.close!=null&&q.high!=null&&q.low!=null&&[q.open,q.close,q.high,q.low].every(v=>Number.isFinite(Number(v)))):[];
-  if(!rows.length){rect(g,x,y,w,h,C.card,20);txt(g,'还没翻开',x+w/2,y+h/2+10,42,C.dim,600,'center');return;}
+  if(!rows.length){rect(g,x,y,w,h,C.card,20);txt(g,m?.kind?'没有逐根行情，未补造':'还没翻开',x+w/2,y+h/2+10,36,C.dim,600,'center');return;}
   const hi=Math.max(...rows.map(q=>+q.high));const lo=Math.min(...rows.map(q=>+q.low));const range=Math.max((hi-lo), Math.abs(hi)*1e-6,1e-8), py=n=>y+45+(hi-n)/range*(h-115);
   rect(g,x,y,w,h,C.card,20);
   for(let i=0;i<4;i++)rule(g,x+26,y+45+i*(h-115)/3,w-52,C.border,2);
@@ -71,13 +74,33 @@ function resultBlock(g,v,x,y,w,h){
   for(let i=1;i<=4;i++){
     const item=vs.find(q=>+q.layer===i), yy=y+160+(i-1)*72, bad=item?.status==='REJECTED';
     txt(g,GATES[i-1],x+30,yy,42,item?C.paper:C.dim,600);
-    txt(g,!item?'—':bad?'×':'√',x+w-32,yy+4,bad?64:52,!item?C.dim:bad?C.red:C.teal,800,'right');
+    txt(g,!item?(final&&r?.archive&&r.outcome==='STOPPED'&&i===4?'中止':'—'):bad?'×':'√',x+w-32,yy+4,bad?64:52,!item?C.dim:bad?C.red:C.teal,800,'right');
   }
   rule(g,x+24,y+415,w-48);
-  if(final&&r)txt(g,'下单 '+clean(r.orders)+'   成交 '+clean(r.fills)+'   余额 '+num(r.balance),x+30,y+495,46,C.paper,700);
+  if(final&&r)txt(g,'下单 '+clean(r.orders)+'   成交 '+clean(r.fills)+(r.archive?'   未使用资金':'   余额 '+num(r.balance)),x+30,y+495,46,C.paper,700);
 }
+
+function lifecycleDevice(g,v,W,H){
+ g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+ const m=v.position?lifecycleSummary(v.position):null,x=W*.062;
+ txt(g,'凌晨决议 · 持仓记录',x,H*.057,Math.min(W*.043,58),C.paper,800);
+ txt(g,'合成记录 · 不交易',W-x,H*.098,Math.min(W*.027,38),C.muted,700,'right');
+ rule(g,x,H*.12,W-2*x);
+ wrap(g,m?.label??'等待记录',x,H*.20,W-2*x,Math.min(W*.052,86),C.yellow,2,1.16,800);
+ const signed=n=>n==null?'—':(n>0?'+':'')+n.toFixed(2);
+ [['浮动净盈亏 · USDT',m?.unrealized],['累计已实现 · USDT',m?.realized]].forEach(([label,value],i)=>{
+   const y=H*(.34+i*.22),c=value==null?C.dim:value>0?C.teal:value<0?C.red:C.muted;
+   rect(g,x,y,W-2*x,H*.18,C.card,17);txt(g,label,x*1.4,y+H*.054,Math.min(W*.035,48),C.muted,600);
+   txt(g,signed(value),W-x*1.4,y+H*.14,Math.min(W*.077,H*.075),c,800,'right',true);
+ });
+ txt(g,'剩余数量 '+(m?.qty??'—')+(m?.pendingQty?' · 待成交 '+m.pendingQty:''),x,H*.83,Math.min(W*.038,52),C.paper,700);
+ wrap(g,m?.note??'只读合成事件；不交易。',x,H*.9,W-2*x,Math.min(W*.025,H*.034),C.muted,2,1.2,500);
+ return g.canvas;
+}
+
 export function councilPhone(g,s,phase='idle'){
   const v=visibleCouncil(s,phase), W=1170, H=2532;
+  if(v.mode===LIFECYCLE_MODE)return lifecycleDevice(g,v,W,H);
   g.clearRect(0,0,W,H);rect(g,0,0,W,H,C.bg,150);
   rect(g,W/2-130,45,260,65,'#08080d',33);
   txt(g,v.screen?.dir!=null?new Date().toTimeString().slice(0,5):'03:07',110,98,42,C.paper,800);txt(g,'87%',W-95,98,40,C.paper,700,'right');
@@ -94,8 +117,9 @@ export function councilPhone(g,s,phase='idle'){
 }
 export function councilMonitor(g,s,phase='idle'){
   const W=1080,H=1920,v=visibleCouncil(s,phase),m0=v.screen?.move5!=null;
+  if(v.mode===LIFECYCLE_MODE)return lifecycleDevice(g,v,W,H);
   g.fillStyle=C.bg;g.fillRect(0,0,W,H);heading(g,W,v,54,86);
-  txt(g,m0?'现在':'今晚的行情',54,184,58,C.paper,800);txt(g,phaseLabel(phase),W-54,186,37,C.yellow,700,'right');
+  txt(g,v.mode==='ARCHIVE_RECORD'?(v.screen?.kind==='historical'?'历史收盘':'虚构行情'):m0?'现在':'今晚的行情',54,184,58,C.paper,800);txt(g,phaseLabel(phase),W-54,186,37,C.yellow,700,'right');
   topQuote(g,v,W,54,280);
   candles(g,v.screen,54,395,W-108,720);
   const m=v.screen;
@@ -108,6 +132,7 @@ export function councilMonitor(g,s,phase='idle'){
 }
 export function councilLaptop(g,s,phase='idle',actorCanvases=[]){
   const W=2048,H=1280,v=visibleCouncil(s,phase);
+  if(v.mode===LIFECYCLE_MODE){lifecycleDevice(g,v,W,H);return;}
   g.fillStyle=C.bg;g.fillRect(0,0,W,H);
   heading(g,W,v,76,95);txt(g,'三个角色，一次会议',76,213,74,C.paper,800);
   txt(g,phaseLabel(phase),W-76,210,47,C.yellow,700,'right');
