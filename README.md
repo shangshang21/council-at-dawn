@@ -27,12 +27,15 @@
 
 | 场景 | 演出重点 |
 |---|---|
-| [完整持仓](https://shangshang21.github.io/council-at-dawn/live.html?lifecycle=demo) | 待成交、普通及较大浮盈/浮亏、持平、报价失效与恢复、部分与全部平仓 |
+| [这一夜](https://shangshang21.github.io/council-at-dawn/live.html?lifecycle=demo) | 约 45 秒：大涨、大跌、报价断线、恢复、收工，合上电脑先睡五分钟 |
+| [完整持仓](https://shangshang21.github.io/council-at-dawn/live.html?lifecycle=roundtrip) | 待成交、普通及较大浮盈/浮亏、持平、报价失效与恢复、部分与全部平仓 |
 | [较大盈利](https://shangshang21.github.io/council-at-dawn/live.html?lifecycle=large_gain) | 最终较大已实现净盈利 |
 | [普通亏损](https://shangshang21.github.io/council-at-dawn/live.html?lifecycle=modest_loss) | 最终普通已实现净亏损 |
 | [较大亏损](https://shangshang21.github.io/council-at-dawn/live.html?lifecycle=large_loss) | 部分平仓亏损及最终较大已实现净亏损 |
 | [持平结算](https://shangshang21.github.io/council-at-dawn/live.html?lifecycle=flat_close) | 平仓净盈亏为零 |
 | [委托撤销](https://shangshang21.github.io/council-at-dawn/live.html?lifecycle=cancel) | 无成交，也没有持仓 |
+
+四场重头戏（较大浮盈、较大浮亏、报价失效、散会）的镜头、灯和站位在 `frontend/source/src/lifecycle-stage.js`，都等本子写完那个数才开演，不参与任何判断。系统关了动效时直接给结果，不晃不闪。
 
 事件投影器在 `frontend/source/src/lifecycle.js`：区分事件 ID、序号、时间、仓位和委托；重复、乱序或非法事件不会触发新演出。浮动值与累计已实现净额分别显示，只认结算事件，不把报价涨跌当成落袋收益。报价无效时显示未知；报价恢复不是盈利。普通和较大两档仅用于动画程度，**不是交易阈值、仓位建议或风控修改**。手机顶部简明展示数值，更多选择和记录保留在「更多」里。
 

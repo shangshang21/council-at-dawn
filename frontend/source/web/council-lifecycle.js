@@ -11,6 +11,7 @@ const mark=(delta,unrealized,quoteAt=T(delta))=>['MARK',delta,{unrealized,quoteA
 const open=[['OPEN_ORDER',0,{qty:10}],['OPEN_FILL',1000,{qty:10}]];
 const close=(delta,qty,realizedDelta,unrealized)=>[['CLOSE_ORDER',delta,{qty}],['CLOSE_FILL',delta+1000,{qty,realizedDelta,...(unrealized===undefined?{}:{unrealized,quoteAt:T(delta+1000)})}]];
 export const FIXTURE_EVENTS=Object.freeze({
+ night:fixture('night',[...open,mark(2000,8.4),mark(3000,-9.6),mark(35000,8,T(3000)),mark(36000,2.2),...close(37000,10,1.9)]),
  roundtrip:fixture('roundtrip',[...open,mark(2000,1.2),mark(3000,8.4),mark(4000,0),mark(5000,-1.8),mark(6000,-9.6),mark(38000,8,T(5000)),mark(39000,2.2),mark(40000,4.4),...close(41000,4,1.1,2.64),...close(43000,6,.8)]),
  large_gain:fixture('large_gain',[...open,mark(2000,8.2),...close(3000,10,7.65)]),
  modest_loss:fixture('modest_loss',[...open,mark(2000,-1.4),...close(3000,10,-1.67)]),
@@ -31,7 +32,7 @@ export function makeLifecycleRecord(scenario='roundtrip',runId='fixture-'+scenar
  events.push({seq:events.length+1,phase:'finished',code:'LIFECYCLE_COMPLETE',say:result.why,lifecycle:state});
  return {runId,scenario,state:'completed',revision:0,roles:ROLES,events,market:null,result,mode:LIFECYCLE_MODE,limitation:'合成记录；不交易，不读取真实账户。'};
 }
-export function createLifecycleTransport(scenario='roundtrip'){
+export function createLifecycleTransport(scenario='night'){
  let view={runId:null,scenario:null,state:'idle',revision:0,roles:ROLES,events:[],market:null,result:null,mode:LIFECYCLE_MODE};let count=0;
  const send=(x,status=200)=>new Response(JSON.stringify(x),{status,headers:{'Content-Type':'application/json'}});
  return async(path,options={})=>{

@@ -1,5 +1,6 @@
 import {councilFetch,recordedMode,nowMode,archiveMode,archiveId,lifecycleMode,lifecycleScenario,now as watch} from './council-transport.js';
 import {lifecycleSummary} from '../src/lifecycle.js';
+import {SCENES,CLOSING_LINE,stageLine} from '../src/lifecycle-stage.js';
 import {scene} from '../src/main.js';
 import {say,bubble as bubbleLine,GATES,VERDICT,WHY} from '../src/council-words.js';
 import {createSound,renderFoley} from './council-sound.js';
@@ -29,7 +30,7 @@ let S=null, mode='静帧', frameTime=0, t=0, currentRun=null, backend=null, pres
 let archiveAutoPending=archiveMode, firstPoll=true, skipExisting=false, bootReady=false, renderedSeq=0, renderedPhase='idle', propInfo=null, settledSeq=-1, sceneClock=0, clockLastMs=null, stageClock=0;
 let sceneDpr=perfDpr??Math.min(devicePixelRatio||1, matchMedia('(max-width:740px)').matches?1.2:1), drawn=0, frameSum=0, frameN=0;
 const phaseFor=e=>e.phase==='lifecycle_result'?'lifecycle':e.role||e.phase;
-const dur=e=>motion?300:e.phase==='lifecycle_result'?2400:e.phase==='snapshot'?2800:e.phase.endsWith('_start')?1350:e.phase.endsWith('_result')?1900:e.phase.endsWith('_error')?1900:e.phase==='validation'?(e.status==='REJECTED'?500:240):e.phase==='finished'?5500:1100;
+const dur=e=>motion?300:e.phase==='lifecycle_result'?600:e.phase==='snapshot'?2800:e.phase.endsWith('_start')?1350:e.phase.endsWith('_result')?1900:e.phase.endsWith('_error')?1900:e.phase==='validation'?(e.status==='REJECTED'?500:240):e.phase==='finished'?5500:1100;
 const format=n=>{const q=Number(n);return n!=null&&n!==''&&Number.isFinite(q)?q.toLocaleString('en-US',{maximumFractionDigits:2,minimumFractionDigits:2}):'—'};
 const text=(id,s)=>{$(id).textContent=s??''};
 const positionStrip=$('#position-strip');
@@ -85,13 +86,13 @@ function setConnected(v){
    clockLastMs=null;body.classList.add('scene-reset');body.dataset.state='offline';text('#backend-status','连接中断 · 暂停回放');text('#replay-status','等连上再继续');
    clearReceipt();showPosition(null);$bubble.hidden=true;$('#market').hidden=true;text('#live-call','连接断了，先停在这一幕。');text('#cinema-chapter','连接中断');text('#cinema-line','先停在这一幕');propInfo=null;settledSeq=-1;S?.setCouncil?.(null,'idle');renderKey='';
  }else if(!was && presented.length){
- const e=presented.at(-1),m=backend?.market;showPosition(e?.lifecycle);text('#cinema-chapter',chapter[phase]?.[0]+' / '+chapter[phase]?.[2]);text('#cinema-line',say(e,backend?.result));text('#live-call',say(e,backend?.result));
+ const e=presented.at(-1),m=backend?.market;showPosition(e?.lifecycle);text('#cinema-chapter',chapter[phase]?.[0]+' / '+chapter[phase]?.[2]);text('#cinema-line',lifecycleMode&&(e.lifecycle||e.phase==='finished')?(e.phase==='finished'?CLOSING_LINE:stageLine(e.lifecycle)):say(e,backend?.result));text('#live-call',say(e,backend?.result));
  if(m&&presented.some(x=>x.phase==='snapshot')){$('#market').hidden=false;text('#market-symbol',m.symbol);text('#market-price',format(m.price));text('#market-change',(m.move5!=null?'5 分钟 ':'4 小时 ')+(Number(m.change4h)>=0?'+':'')+format(m.change4h)+'%');}
  if(e.role){$bubble.hidden=false;$bubble.dataset.anchor='false';$bubble.dataset.role=e.role;text('#bubble-role',aliases[e.role]);text('#bubble-text',bubbleLine(e));}
  eventAt=performance.now();eventUntil=eventAt+(manualReview?0:dur(e));settledSeq=-1;propInfo=null;renderKey='';
  }
 }
-function realPageReady(visible=phase){const requiresPage=pageNeedsVisible(presented.at(-1));return pageIsSettled({seq:shownSeq,phase:visible,info:propInfo,hasAnchors:!!S?.getPropAnchors,requireVisible:requiresPage,requireInk:requiresPage});}
+function realPageReady(visible=phase){const requiresPage=pageNeedsVisible(presented.at(-1));return pageIsSettled({seq:shownSeq,phase:visible,info:propInfo,hasAnchors:!!S?.getPropAnchors,requireVisible:requiresPage&&!(lifecycleMode&&settledSeq===shownSeq),requireInk:requiresPage});}
 function visualReady(){return !S||(settledSeq===shownSeq&&renderedSeq===shownSeq&&realPageReady());}
 function updateControls(){
  const replaying=!!(currentRun&&!skipExisting&&!complete&&(['completed','error'].includes(backend?.state))&&!(backend?.state==='error'&&phase==='error'&&visualReady()&&shownSeq===backend.events.length));
@@ -118,7 +119,7 @@ function updateStage(e){
  phase=phaseFor(e); if(!chapter[phase]) phase='error';
  body.dataset.phase=phase;
  const [num,label,title]=chapter[phase];showPosition(e.lifecycle);text('#ch-num',num);text('#ch-label',label);text('#phase',title);
- text('#live-call',say(e,backend?.result));text('#cinema-chapter',num+' / '+title);text('#cinema-line',say(e,backend?.result));settledSeq=-1;
+ text('#live-call',say(e,backend?.result));text('#cinema-chapter',num+' / '+title);text('#cinema-line',lifecycleMode&&(e.lifecycle||e.phase==='finished')?(e.phase==='finished'?CLOSING_LINE:stageLine(e.lifecycle)):say(e,backend?.result));settledSeq=-1;
  const m=backend?.market;
  if(m&&presented.some(x=>x.phase==='snapshot')){
    $('#market').hidden=false;text('#market-symbol',m.symbol);text('#market-price',format(m.price));text('#market-change',(m.move5!=null?'5 分钟 ':'4 小时 ')+(Number(m.change4h)>=0?'+':'')+format(m.change4h)+'%');
@@ -240,7 +241,7 @@ function draw(now){
  if(connected&&settledSeq!==shownSeq&&currentPageReady){
   if(eventFrames){try{S.r.getContext().finish()}catch{}}
   renderedSeq=shownSeq;renderedPhase=visible;settledSeq=shownSeq;
-  if(!manualReview){const e=presented.at(-1);eventUntil=Math.max(eventUntil,performance.now()+(motion?80:e?.phase==='validation'?(e.status==='REJECTED'?1000:Number(e.layer)===4?1100:200):pageNeedsVisible(e)?900:300));}
+  if(!manualReview){const e=presented.at(-1);eventUntil=Math.max(eventUntil,performance.now()+(motion?80:lifecycleMode&&(phase==='finished'||e?.lifecycle)?(phase==='finished'?SCENES.finished:SCENES[e.lifecycle.status])?.hold??550:e?.phase==='validation'?(e.status==='REJECTED'?1000:Number(e.layer)===4?1100:200):pageNeedsVisible(e)?900:300));}
   updateControls();
  }
  frameSum+=performance.now()-before;frameN++;
@@ -299,7 +300,7 @@ if(nowMode){document.body.classList.add('now-mode');const w=document.createEleme
 if(recordedMode){document.body.classList.add('recorded-mode');$scenario.value='reject';}
 if(lifecycleMode){
  body.classList.add('lifecycle-mode');$('#intro').hidden=true;
- const options={roundtrip:'完整生命周期',large_gain:'较大平仓盈利',modest_loss:'小额平仓亏损',large_loss:'较大平仓亏损',flat_close:'平仓持平',cancel:'委托取消'};
+ const options={night:'这一夜',roundtrip:'完整生命周期',large_gain:'较大平仓盈利',modest_loss:'小额平仓亏损',large_loss:'较大平仓亏损',flat_close:'平仓持平',cancel:'委托取消'};
  $scenario.replaceChildren(...Object.entries(options).map(([value,label])=>new Option(label,value)));$scenario.value=lifecycleScenario;
  $('.selector label').textContent='持仓记录';$('.control-head .kicker').textContent='持仓记录';
  text('#detail-toggle','事件底稿 ↗');text('#read-record','读记录 ↗');text('#again','再看一份 ↗');

@@ -178,3 +178,8 @@ html.physical-scenery body.archive-mode:not([data-phase=idle]):not([data-phase=f
 @media(max-width:740px){#lifecycle-source{top:max(62px,calc(env(safe-area-inset-top) + 47px));right:5vw;font-size:9px}#position-strip{top:max(83px,calc(env(safe-area-inset-top) + 68px));left:5vw;right:5vw;width:auto;padding:6px 9px}.position-head strong{font-size:13px}.position-head small{font-size:9px}.position-values{margin-top:3px;justify-content:flex-start;gap:16px}.position-values b{font-size:16px}.position-values span{font-size:9px}}
 @media(max-height:680px) and (min-width:741px){#lifecycle-source{top:68px}#position-strip{top:92px}}
 @media(prefers-reduced-motion:reduce){#position-strip{transition:none}}
+/* 持仓演出散会那句话留在画面里 */
+html.physical-scenery body.lifecycle-mode[data-phase=finished] .cinema-caption{display:flex;clip-path:none;width:auto;height:auto;overflow:visible;padding:7px 12px 8px;border-left:2px solid #d7b875;bottom:86px}
+@media(max-width:740px){html.physical-scenery body.lifecycle-mode[data-phase=finished] .cinema-caption{display:block;padding:5px 9px;bottom:calc(max(9px,env(safe-area-inset-bottom)) + 49px)}}
+.lifecycle-mode[data-phase=lifecycle] #cinema-caption{margin-bottom:12px}
+@media(max-width:740px){.lifecycle-mode[data-phase=lifecycle] #cinema-caption{margin-bottom:0}}

@@ -58,7 +58,6 @@ function renderPaper(g,v,runs=[],part=0){
    rule(g,62,710,W-124,ink,4);
    label(g,'累计已实现 USDT',62,792,42,minor,700);write(signed(m.realized),W-62,898,94,m.realized>0?GREEN:m.realized<0?terracotta:ink,900,'right',MONO);
    label(g,'剩余数量 '+m.qty+(m.pendingQty?' · 待成交 '+m.pendingQty:''),62,1006,48,ink,700);
-   wrapped(g,m.note,62,1104,W-124,40,2,minor);
    return;
  }
  if(isReceipt){
@@ -153,7 +152,7 @@ export function createCouncilProps({THREE,scene,decals=null,lowPower=false,reduc
   function setData(next,p){
     const v=visibleCouncil(next,p),k=JSON.stringify([next?.runId,p,v.latest?.seq,v.result]);if(k===key)return;
     if(!next||next.runId!==snap?.runId||p==='idle')reset();
-    const continues=(p==='validation'&&sheetPhase==='validation'&&Number(v.latest?.layer)>1||p==='lifecycle'&&sheetPhase==='lifecycle')&&hasPage;
+    const continues=(p==='validation'&&sheetPhase==='validation'&&Number(v.latest?.layer)>1||v.mode===LIFECYCLE_MODE&&['lifecycle','finished'].includes(p)&&sheetPhase==='lifecycle')&&hasPage;
     key=k;snap=next;view=v;phase=p;const e=v.latest;
     recordEvent=!!e&&p!=='idle'&&p!=='snapshot'&&!e.phase.endsWith('_start')&& (p!=='finished'||actualResult(v));
     if(!recordEvent){committedSeq=e?.seq??null;committedKind='note';pageReady=true;receiptReady=false;turning=writing=pickingUp=penContact=false;pending=false;return;}
@@ -166,7 +165,8 @@ export function createCouncilProps({THREE,scene,decals=null,lowPower=false,reduc
     if(pending){begin=clock;pending=false;fromP=pen.position.clone();fromQ=pen.quaternion.clone();if(!samePage){const o=oldC.getContext('2d');o.drawImage(hasPage?frontC:originalC,0,0);oldT.needsUpdate=true;blank(backC);const b=backC.getContext('2d');b.save();b.translate(backC.width,0);b.scale(-1,1);b.globalAlpha=.10;b.drawImage(oldC,0,0);b.restore();backT.needsUpdate=true;}presentTarget();}
     if(ready<.999&&!reducedMotion){begin=clock;return;}
     // The four gates share a sheet: the pen stays in hand and only travels to the next row.
-    const first=!parked,held=view.latest?.phase==='validation'&&Number(view.latest.layer)<4, prep=samePage?0:first?.96:.46, turn=samePage?0:.76, pickup=samePage?.34:.74, write=inkPlan.duration, put=held?.16:.52,total=prep+turn+pickup+write+put;
+    // 散会时数已经写过了，不重抄一遍，笔也不动。
+    const quiet=samePage&&phase==='finished',first=!parked,held=view.latest?.phase==='validation'&&Number(view.latest.layer)<4, prep=samePage?0:first?.96:.46, turn=samePage?0:.76, pickup=quiet?.01:samePage?.34:.74, pace=quiet?1e3:view.mode===LIFECYCLE_MODE?1.9:1, write=inkPlan.duration/pace, put=quiet?.01:held?.16:.52,total=prep+turn+pickup+write+put;
     age=reducedMotion?total:Math.max(0,clock-begin);
     const q=prep?cl(age/prep):1,t=turn?cl((age-prep)/turn):1,get=cl((age-prep-turn)/pickup),wr=cl((age-prep-turn-pickup)/write),end=cl((age-prep-turn-pickup-write)/put);
     turning=age>=prep&&t<1;pickingUp=t>=1&&get<1;writing=get>=1&&wr<1;penContact=false;
@@ -182,7 +182,7 @@ export function createCouncilProps({THREE,scene,decals=null,lowPower=false,reduc
       scribe=vec(4.45-1.5*smooth(t),.025,4.65);grip=t<.10?vec(4.75*Math.cos(Math.PI*smooth(t)),H(.95)+4.75*Math.sin(Math.PI*smooth(t)),3.45):null;
     }else{
       if(!leftSettled){leftC.getContext('2d').drawImage(backC,0,0);leftT.needsUpdate=true;left.visible=true;leaf.visible=back.visible=rim.visible=false;leftSettled=true;}
-      right.visible=true;hasPage=true;inkState=inkAt(inkPlan,wr*write);
+      right.visible=true;hasPage=true;inkState=inkAt(inkPlan,wr*inkPlan.duration);
       // The same measured text cursor drives the nib's local x/z and the reveal mask.
       // During lifted line travel, inkAt returns frozen ink count and a raised nib.
       renderReveal(inkState);penContact=get>=1&&wr<1&&inkState.contact;

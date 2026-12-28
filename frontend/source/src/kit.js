@@ -17,6 +17,9 @@ export class Kit {
     this.delay = 0; this.zb = 0; this.rank = 1; this.jit = .05; this.dark = 0; this.chalk = 0;
   }
   buf() { return { p: [], n: [], c: [], k: [], u: [] }; }
+  // 记个位置，回头把这之后加的东西撤掉
+  mark() { return { lines: this.lines.length, bufs: ['flat', 'round'].map(q => Object.fromEntries(Object.entries(this[q]).map(([n, a]) => [n, a.length]))) }; }
+  rewind(m) { this.lines.length = m.lines; ['flat', 'round'].forEach((q, i) => { for (const n in m.bufs[i]) this[q][n].length = m.bufs[i][n]; }); return this; }
   j(v, a = this.jit) { return v + (this.R() - .5) * 2 * a; }
   with(o, fn) { const old = {}; for (const k in o) { old[k] = this[k]; this[k] = o[k]; } fn(); Object.assign(this, old); return this; }
   vert(b, p, n, c, dark, win, uv) { b.p.push(...p); b.n.push(...n); b.c.push(...c); b.k.push(this.delayAt ? this.delayAt(p) : this.delay, this.zb, dark, win); b.u.push(...(uv || [-1, -1])); }

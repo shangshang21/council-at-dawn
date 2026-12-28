@@ -98,9 +98,26 @@ function lifecycleDevice(g,v,W,H){
  return g.canvas;
 }
 
+// 没信号的屏。四张噪点轮着错位铺，不闪白。
+let snowTiles=null;
+export function councilSnow(g,W,H,tick,words=''){
+  snowTiles??=[1,2,3,4].map(n=>{const c=document.createElement('canvas');c.width=c.height=96;const q=c.getContext('2d'),d=q.createImageData(96,96);let r=n*7919;for(let i=0;i<96*96;i++){r=(r*1103515245+12345)&0x7fffffff;const v=(r>>16&255)/255,l=.08+.62*v*v;d.data.set([l*225,l*214,l*236,255],i*4);}q.putImageData(d,0,0);return c;});
+  g.save();g.imageSmoothingEnabled=false;const S=W>1500?900:760,ox=(tick*331)%S,oy=(tick*517)%S,c=snowTiles[((tick%4)+4)%4];
+  for(let y=-oy;y<H;y+=S)for(let x=-ox;x<W;x+=S)g.drawImage(c,x,y,S,S);
+  const by=((tick*.043)%1)*H;g.fillStyle='rgba(20,14,28,.42)';g.fillRect(0,by,W,H*.11);g.restore();
+  if(words){const w=W*.44,h=H*.25;g.fillStyle=C.bg;g.fillRect(W/2-w/2,H*.34,w,h);txt(g,words,W/2,H*.34+h*.66,H*.13,C.yellow,900,'center');}
+}
+// 手机垫在他们脚下，字多了是噪声：只留一个大数。
+function lifecyclePhone(g,v,W,H){
+ const m=v.position?lifecycleSummary(v.position):null,n=m?.unrealized??m?.realized,q=n==null?null:n>0?C.teal:n<0?C.red:C.muted;
+ g.fillStyle=C.bg;g.fillRect(0,0,W,H);
+ if(q){g.save();g.globalAlpha=.13;g.fillStyle=q;g.fillRect(0,0,W,H);g.restore();}
+ txt(g,m?.unrealized!=null?'还在桌上':m?.realized!=null?'已经落袋':'合成记录 · 不交易',W/2,300,74,C.muted,700,'center');
+ txt(g,n==null?'—':(n>0?'+':'')+n.toFixed(2),W/2,560,230,q??C.dim,900,'center',true);
+}
 export function councilPhone(g,s,phase='idle'){
   const v=visibleCouncil(s,phase), W=1170, H=2532;
-  if(v.mode===LIFECYCLE_MODE)return lifecycleDevice(g,v,W,H);
+  if(v.mode===LIFECYCLE_MODE)return lifecyclePhone(g,v,W,H);
   g.clearRect(0,0,W,H);rect(g,0,0,W,H,C.bg,150);
   rect(g,W/2-130,45,260,65,'#08080d',33);
   txt(g,v.screen?.dir!=null?new Date().toTimeString().slice(0,5):'03:07',110,98,42,C.paper,800);txt(g,'87%',W-95,98,40,C.paper,700,'right');

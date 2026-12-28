@@ -1,6 +1,7 @@
-import * as THREE from 'three'; import * as S from './ink.js'; import { C } from './pal.js'; import { noiseTexture } from './textures.js'; import { lineGeometry } from './kit.js'; import { build, roll, notebookPen, LAP, PH, MON, lidM, phM, monM } from './desk.js'; import { phone } from './phone.js'; import { market, HZ } from './market.js'; import { monitor, decals, shout, tag } from './tex.js'; import * as pg from './page.js'; import * as f from './film.js'; import { councilPhone, councilMonitor, councilLaptop, visibleCouncil } from './council-textures.js'; import { createCouncilProps } from './council-props.js'; import { createCouncilAmbient } from './council-ambient.js'; import { COUNCIL_SEATS,supportAt,councilIntro,exchangeCue } from './council-motion.js';
+import * as THREE from 'three'; import * as S from './ink.js'; import { C } from './pal.js'; import { noiseTexture } from './textures.js'; import { lineGeometry } from './kit.js'; import { build, roll, notebookPen, laptopLid, lidNote, hingeM, NOTE_AT, LAP, PH, MON, lidM, phM, monM } from './desk.js'; import { phone } from './phone.js'; import { market, HZ } from './market.js'; import { monitor, decals, shout, tag } from './tex.js'; import * as pg from './page.js'; import * as f from './film.js'; import { councilPhone, councilMonitor, councilLaptop, councilSnow, visibleCouncil } from './council-textures.js'; import { createCouncilProps } from './council-props.js'; import { createCouncilAmbient } from './council-ambient.js'; import { COUNCIL_SEATS,supportAt,councilIntro,exchangeCue } from './council-motion.js';
 import { archiveActing, ACTOR_ROLES } from './archive-acting.js';
 import { lifecycleActing,LIFECYCLE_MODE } from './lifecycle.js';
+import { sceneFor, markFor, beat, lidClose, noteFall, SHOTS } from './lifecycle-stage.js';
 THREE.ColorManagement.enabled = false; const V = (c) => new THREE.Vector3(...c), { T, cl, ss, mix } = f;
 const tex = (c, mip = true) => { const t = new THREE.CanvasTexture(c); t.generateMipmaps = mip; t.minFilter = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter; t.anisotropy = 16; return t; };
 export { pg };
@@ -15,10 +16,12 @@ export async function scene(cv, opt = {}) {
   const councilProps = council ? createCouncilProps({THREE,scene:sc,decals:D,lowPower:opt.lowPower,reducedMotion:opt.reducedMotion}) : null;
   const councilAmbient = council ? createCouncilAmbient({THREE,scene:sc,uniforms:u,lowPower:opt.lowPower,reducedMotion:opt.reducedMotion}) : null;
   const mat = (vs, fs, o = {}, x = {}) => new THREE.ShaderMaterial({ vertexShader: vs, fragmentShader: fs, uniforms: { ...u, ...x }, ...o }), add = (g, m, o = {}, p = sc) => { const e = new THREE.Mesh(g, m); e.frustumCulled = false; if (o.sh !== 0) e.layers.enable(1); p.add(e); return e; };
-  const k = build(D.box,{movingPen:council}), fill = mat(S.fillVS, S.fillFS, { polygonOffset: true, polygonOffsetFactor: 1.2, polygonOffsetUnits: 2, side: THREE.DoubleSide }), tr = f.tracks();
+  const k = build(D.box,{movingPen:council,movingLid:council}), fill = mat(S.fillVS, S.fillFS, { polygonOffset: true, polygonOffsetFactor: 1.2, polygonOffsetUnits: 2, side: THREE.DoubleSide }), tr = f.tracks();
   add(k.geometry('flat'), fill); const rg = k.geometry('round'); add(rg, fill); add(rg, mat(S.hullVS, S.hullFS, { side: THREE.BackSide }), { sh: 0 }); add(lineGeometry(k.lines, { order: false, seg: 3 }), mat(S.lineVS, S.lineFS, { transparent: true, depthWrite: false, side: THREE.DoubleSide }), { sh: 0 }).renderOrder = 2;
-  if(council){const p=notebookPen(),root=councilProps.pen;add(p.geometry('flat'),fill,{},root);const pr=p.geometry('round');add(pr,fill,{},root);add(pr,mat(S.hullVS,S.hullFS,{side:THREE.BackSide}),{sh:0},root);add(lineGeometry(p.lines,{order:false,seg:3}),mat(S.lineVS,S.lineFS,{transparent:true,depthWrite:false,side:THREE.DoubleSide}),{sh:0},root).renderOrder=2;}
-  const screen = (t, w, h, m, x, y, z, flat) => { const e = add(new THREE.PlaneGeometry(w, h), mat(S.scrVS, S.scrFS, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }, { map: { value: t }, uOn: { value: 1 } }), { sh: 0 }); e.renderOrder = 1; e.matrixAutoUpdate = false; e.matrix.copy(m).multiply(new THREE.Matrix4().makeTranslation(x, y, z)); if (flat) e.matrix.multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2)); return e.material.uniforms; };
+  const prop=(p,root)=>{add(p.geometry('flat'),fill,{},root);if(p.round.p.length){const pr=p.geometry('round');add(pr,fill,{},root);add(pr,mat(S.hullVS,S.hullFS,{side:THREE.BackSide}),{sh:0},root);}add(lineGeometry(p.lines,{order:false,seg:3}),mat(S.lineVS,S.lineFS,{transparent:true,depthWrite:false,side:THREE.DoubleSide,defines:{DYN:1}},{uObj:{value:new THREE.Vector2()}}),{sh:0},root).renderOrder=2;}; // 活动件的墨线要跟着物体走
+  const lidG=new THREE.Group(),noteG=new THREE.Group();lidG.matrixAutoUpdate=noteG.matrixAutoUpdate=false;
+  if(council){prop(notebookPen(),councilProps.pen);sc.add(lidG,noteG);prop(laptopLid(),lidG);prop(lidNote(D.box),noteG);}
+  const screen = (t, w, h, m, x, y, z, flat) => { const e = add(new THREE.PlaneGeometry(w, h), mat(S.scrVS, S.scrFS, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }, { map: { value: t }, uOn: { value: 1 } }), { sh: 0 }); e.renderOrder = 1; e.matrixAutoUpdate = false; e.matrix.copy(m).multiply(new THREE.Matrix4().makeTranslation(x, y, z)); if (flat) e.matrix.multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2)); screens.push(e); return e.material.uniforms; }, screens = [];
   const st0 = { gone: [0, 0, 0], life: [0, 0, 0], ring: [0, 0, 0], tape: 0, cur: 1 };
   const cg = (w,h,k) => {const c=document.createElement('canvas');c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext('2d');g.scale(k,k);return g;};
   const KQ = opt.small ? (council ? .75 : .62) : 1, LG = council ? cg(2048,1280,KQ) : null, MG = cg(1080,1920,KQ), PG = cg(1170,2532,KQ);
@@ -73,6 +76,38 @@ export async function scene(cv, opt = {}) {
   // Live quotes only repaint the two screens; the meeting, the book and the camera never wait for them.
   let liveNow=null,liveTurn=0;
   const setLive=l=>{liveNow=l;const s={...(councilSnapshot??{}),live:l};if(liveTurn++%2===0||councilPhase==='idle'){councilMonitor(MG,s,councilPhase);MT.needsUpdate=true;}else{councilPhone(PG,s,councilPhase);PTX.needsUpdate=true;}};
+  // ── 持仓演出：哪一场、演了多久 ──
+  const still=!!opt.reducedMotion,stage={seq:null,scene:null,at:null,kind:null,age:0,dim:0,cue:null};
+  const lidFrom=new THREE.Matrix4(),noteP=new THREE.Vector3(),noteQ=new THREE.Quaternion(),one=new THREE.Vector3(1,1,1);
+  const noteEnd={p:new THREE.Vector3(-1.0,.80,.55),q:new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI/2,.2,0,'YXZ'))};
+  let lidK=-1,snowTick=-1,stageClk=null;
+  function direct(view){
+    const scene=sceneFor(view,councilPhase),seq=scene?`${councilSnapshot?.runId}/${view.latest.seq}`:null,dt=stageClk==null||clk<stageClk?0:Math.min(.2,clk-stageClk);stageClk=clk;
+    if(seq!==stage.seq){stage.seq=seq;stage.scene=scene;stage.at=null;stage.kind=null;stage.age=0;}
+    // 本子写完、笔放下，才轮到他们演。
+    if(scene&&stage.at==null){const d=councilProps.debug();if(d.pageReady&&d.contentSeq===view.latest.seq&&(councilPhase!=='finished'||d.receiptReady))stage.at=clk;}
+    if(stage.at!=null){stage.age=clk-stage.at;if(stage.age>.12)stage.kind=scene.kind;}
+    const want=stage.kind==='guard'?1:scene?.kind==='snow'?.62:0;stage.dim=still?want:mix(stage.dim,want,1-Math.exp(-dt*5));
+    // 雪花：八格一秒；关了动效就只画一张。
+    if(scene?.kind==='snow'){const q=still?0:Math.floor(clk*8);if(q!==snowTick){snowTick=q;councilSnow(LG,2048,1280,q,'没有报价');councilSnow(PG,1170,2532,q+3);ST.needsUpdate=PTX.needsUpdate=true;}}else snowTick=-1;
+    // 合上电脑，纸条飘下来。
+    const closing=stage.kind==='close',k=closing?lidClose(stage.age,still):0,n=closing?noteFall(stage.age,still):0;
+    if(k!==lidK||closing){lidK=k;lidG.matrix.copy(hingeM(k));lidG.matrixWorldNeedsUpdate=true;screens[0].matrix.copy(lidG.matrix).multiply(new THREE.Matrix4().makeTranslation(0,3.52,.03));screens[0].visible=k<.985;
+      lidFrom.copy(hingeM(Math.min(k,.12))).multiply(new THREE.Matrix4().makeTranslation(...NOTE_AT));lidFrom.decompose(noteP,noteQ,tmp);
+      if(n>0){noteP.lerp(noteEnd.p,n);noteP.y+=Math.sin(n*Math.PI)*.9;noteP.x+=Math.sin(n*Math.PI*3)*.55*(1-n);noteQ.slerp(noteEnd.q,ss(n,.1,.95));}
+      noteG.matrix.compose(noteP,noteQ,one);noteG.matrixWorldNeedsUpdate=true;}
+    stage.cue=stage.kind?{kind:stage.kind,age:stage.age}:scene?.kind==='snow'?{kind:'lost',age:0}:null;
+    return k;
+  }
+  const hops=[0,1,2].map(()=>({key:'seat',from:null,at:-9,last:null}));
+  // 换位置就是一跳：从上一处起跳，落到新的点上。
+  function hopTo(i,role,seat){
+    const h=hops[i],mark=stage.kind?markFor(stage.kind,role):null,key=mark?`${stage.kind}`:'seat';
+    const to=mark?f.on(mark[0],mark[1],.015):seat;
+    if(key!==h.key){h.key=key;h.from=(h.last??to).clone();h.at=clk+(mark?.[2]??0);}
+    const k=still||!h.from?1:cl((clk-h.at)/.44),p=k>=1?to.clone():h.from.clone().lerp(to,ss(k,0,1));
+    if(k<1)p.y+=4*k*(1-k)*Math.min(1.5,.3+h.from.distanceTo(to)*.28);h.last=p.clone();h.k=k;return p;
+  }
   function councilWorld(t) {
     const q = Math.floor(t*12+1e-4)/12;
     const meeting = activeMeeting();
@@ -84,8 +119,10 @@ export async function scene(cv, opt = {}) {
     // 手机是离线资料与会议记录，不出现成交/委托闪动。
     PU.uOn.value=meeting?1:0; u.uScrP.value[2].w=meeting?8:0;u.uScrC.value[2].set(.62,.72,.95);
     light.uLit.value=mix(.96,1,day);u.uKey.value.forEach(k=>k.set(-1,0));
-    councilProps?.update(clk,intro);councilAmbient?.update(clk,councilPhase,councilSnapshot);
-    return {t,q,meeting,day,intro,view:visibleCouncil(councilSnapshot,councilPhase)};
+    councilProps?.update(clk,intro);const theView=visibleCouncil(councilSnapshot,councilPhase),shut=direct(theView);
+    u.uPool.value.w*=1-.74*stage.dim;light.uLit.value*=1-.12*stage.dim;u.uScrP.value[0].w*=1-shut;
+    councilAmbient?.update(clk,councilPhase,councilSnapshot);
+    return {t,q,meeting,day,intro,view:theView};
   }
   function castCouncil(w) {
     // 在手机左右与上侧的三个位点讨论；未被调用的角色始终静坐候场。
@@ -96,18 +133,19 @@ export async function scene(cv, opt = {}) {
         introT=5.1+w.intro*7.3, onMove=w.intro<1,seat=i===1&&meeting?councilProps.writer().position:councilSeats[i],track=onMove?councilIntro(i,introT,tr[i],seat):null;
       g.visible=meeting&&(!onMove||introT>=f.PEEL[i][0]);const U=o.m.userData.u;
       if(!g.visible){f4[i].set(0,0,0,0);return;}
-      const talking=!onMove&&phase===role&&r.active, acting=lifecycleActing(w.view,role,clk,{talking,onMove,reducedMotion:opt.reducedMotion})??archiveActing(w.view,role,clk,{talking,onMove,reducedMotion:opt.reducedMotion}), beat=Math.sin(clk*6.1+i*1.7), nod=talking?Math.sin(clk*5.6+i)*(acting ? .035 : .075):Math.sin(clk*1.4+i)*.018;
-      const pos=onMove?track.p:seat;
+      const talking=!onMove&&phase===role&&r.active, acting=lifecycleActing(w.view,role,clk,{talking,onMove,reducedMotion:opt.reducedMotion})??archiveActing(w.view,role,clk,{talking,onMove,reducedMotion:opt.reducedMotion}), beatK=Math.sin(clk*6.1+i*1.7), nod=talking?Math.sin(clk*5.6+i)*(acting ? .035 : .075):Math.sin(clk*1.4+i)*.018;
+      const act=stage.kind&&!onMove?beat(stage.kind,role,stage.age,clk,still):null;
+      const pos=onMove?track.p:w.view.mode===LIFECYCLE_MODE?hopTo(i,role,seat):seat;if(onMove)hops[i].last=null,hops[i].key='seat',hops[i].from=null;
       g.position.copy(pos);
-      if(acting)g.position.y+=acting.bob;else if(talking&&i!==1)g.position.y+=Math.max(0,Math.sin(clk*4.2))* .11;
+      if(act)g.position.y+=act.y;else if(acting)g.position.y+=acting.bob;else if(talking&&i!==1)g.position.y+=Math.max(0,Math.sin(clk*4.2))* .11;
       const baseYaw=Math.atan2(cam.position.x-pos.x,cam.position.z-pos.z)*.75,cue=onMove?{yaw:baseYaw,nod:0,kind:null,seq:null}:exchangeCue(w.view,role,clk,baseYaw,pos,councilSeats[i===0?2:0],councilProps.focus());
       const prior=cueMotion[i],delta=cue.yaw-baseYaw,step=prior&&clk>=prior.clock&&clk-prior.clock<1?1-Math.exp(-Math.max(.02,clk-prior.clock)*6):1,offset=prior?mix(prior.offset,delta,step):delta;cueMotion[i]={clock:clk,offset};const yaw=baseYaw+offset;
       const d=Math.hypot(cam.position.x-pos.x,cam.position.z-pos.z);
       const rx=-Math.min(.72,Math.atan2(cam.position.y-pos.y,d)*.52);
-      g.rotation.set(rx+nod+cue.nod+(acting?.nod??0),yaw, acting&&!onMove ? acting.roll : talking ? .068*beat : onMove&&track.air ? .16*Math.sin(introT*9+i):.015*Math.sin(clk+i));
-      const k=(onMove?sizeAt(i,introT):.00315)*(talking?(acting?1.025:1.075):1), squash=talking?1+(acting ? .01 : .03)*beat:onMove?track.sq:1;
+      g.rotation.set(rx+nod+cue.nod+(acting?.nod??0),yaw+(act?.yaw??0), act ? act.roll : acting&&!onMove ? acting.roll : talking ? .068*beatK : onMove&&track.air ? .16*Math.sin(introT*9+i):.015*Math.sin(clk+i));
+      const k=(onMove?sizeAt(i,introT):.00315)*(talking?(acting?1.025:1.075):1), squash=act?act.squash:talking?1+(acting ? .01 : .03)*beatK:onMove?track.sq:1;
       g.scale.set(k/Math.sqrt(squash),k*squash,k);
-      const refused=councilProps.impact()!=null||w.view.events.some(e=>e.status==='REJECTED'&&e.seq<w.view.latest?.seq);const face=acting?.face??(talking?(Math.floor(clk*7)%3===1?5:0):r.error?3:refused&&i===0?3:r.done?4:0);
+      const refused=councilProps.impact()!=null||w.view.events.some(e=>e.status==='REJECTED'&&e.seq<w.view.latest?.seq);const face=act?.face??acting?.face??(talking?(Math.floor(clk*7)%3===1?5:0):r.error?3:refused&&i===0?3:r.done?4:0);
       U.map.value=stx(i,face,0);U.uPeel.value.set(0,0,1,.7);U.uBend.value=0;U.uCurl.value=65;
       if(onMove&&introT<f.PEEL[i][1]+.02){const k0=cl((introT-f.PEEL[i][0])/(f.PEEL[i][1]-f.PEEL[i][0])),far=(o.w+o.h*.7)*.62;g.rotation.copy(eu);U.uCurl.value=0;U.uBend.value=9*ss(k0,0,.15)*(1-ss(k0,.2,.4));U.uPeel.value.set(mix(far,-o.w*.05,ss(k0,.18,.85)),mix(34,60,ss(k0,.18,.85)),i===2?-1:1,.8);}
 
@@ -122,8 +160,10 @@ export async function scene(cv, opt = {}) {
     aL.visible=aR.visible=C0.G.visible&&(w.intro>=1||5.1+w.intro*7.3>f.PEEL[1][1]+.02); aL.position.set(-150,185,-5);aR.position.set(150,185,-5);
     aL.rotation.set(0,0,-.35-swing);aR.rotation.set(0,0,.35-swing);
     aL.scale.set(-.65,.62,1);aR.scale.set(.65,.62,1);
+    // 挡在前面：两条胳膊平平张开。
+    const wideArms=stage.kind?beat(stage.kind,'C',stage.age,clk,still).arms:0;if(wideArms>0){const q=.05*Math.sin(clk*5);aL.rotation.z=mix(-.35,-.1+q,wideArms);aR.rotation.z=mix(.35,.1-q,wideArms);aL.scale.x=mix(-.65,-1.12,wideArms);aR.scale.x=mix(.65,1.12,wideArms);}
     // Actual original pen grip drives one existing paper arm in the actor's local frame.
-    const penWork=councilProps.writer();if(w.intro>=1&&penWork?.grip&&C0.G.visible){
+    const penWork=councilProps.writer();if(w.intro>=1&&penWork?.grip&&C0.G.visible&&!stage.kind&&(hops[1].k??1)>.7){
       C0.G.updateMatrixWorld(true);const target=C0.G.worldToLocal(penWork.grip.clone()),arm=target.x<0?aL:aR;
       const from=arm.position.clone(),dir=target.clone().sub(from),dist=dir.length();
       if(dist>1){
@@ -238,6 +278,14 @@ export async function scene(cv, opt = {}) {
         desired.l.copy(focus).add(new THREE.Vector3(wide?1.5:1.7,.6,-.5));desired.f=wide?44:44;desired.F=[.5,.49,.60,1];
       }
     }
+    if(w.view.mode===LIFECYCLE_MODE&&w.meeting&&w.intro>=1){
+      const s=stage.kind?SHOTS[stage.kind][wide?0:1]:null;
+      if(s){desired.p.set(...s[0]);desired.l.set(...s[1]);desired.f=s[2];desired.F=[.5,.55,.60,1];
+        if(!still&&stage.kind==='guard')desired.p.z-=.5*ss(stage.age,.9,3);}
+      else{ // 平时坐近一点看本子，小橙块写字也在画面里
+        desired.p.copy(focus).add(wide?new THREE.Vector3(3.4,11.2,8.8):new THREE.Vector3(1.0,11.4,7.4));
+        desired.l.copy(focus).add(wide?new THREE.Vector3(1.5,.1,.75):new THREE.Vector3(.35,0,.9));desired.f=wide?42:36;desired.F=[.5,.5,.56,1];}
+    }
     let c=desired;
     if(cameraLast&&cameraClock!=null&&clk>=cameraClock&&clk-cameraClock<1){
       const alpha=1-Math.exp(-Math.min(.12,Math.max(.016,clk-cameraClock))*7);
@@ -271,5 +319,5 @@ export async function scene(cv, opt = {}) {
   };
   const draw = (t, c0 = t, o) => { if(council){drawCouncil(t,c0,o);return;} clk = c0; if (o) Object.assign(fx, o); const w = world(t), two = t >= T.FAST && t < T.GRAB - .45, c = f.camAt(t); pass(c, two ? .235 : 0, w, 0); if (two) pass(f.camAt(t, 1), -.235, w, 1); pU.map.value = RT[0].texture; pU.map2.value = RT[1].texture; pU.uTwo.value = two ? Math.min(1, (t - T.FAST) / .12) : 0; const im = t - T.RIP; pU.uImp.value = im >= 0 && im < .085 ? 1 : im >= .085 && im < .17 ? 2 : im >= .17 && im < .25 ? 1 : 0; pU.uFast.value = Math.max(im >= 0 ? 1 - ss(im, .2, .7) : 0, t > T.LEAP && t < T.LEAP + 1.2 ? .8 * ss(t, T.LEAP, T.LEAP + .15) * (1 - ss(t, T.LEAP + .7, T.LEAP + 1.2)) : 0, two ? .35 * ss(t, 20.4, 21.3) : 0); { const k = t - T.OFF; tmp.set(PH.w / 2, .2, -.9).applyMatrix4(pm).project(cam); const R = k < 0 || k > 1.05 ? 0 : k < .5 ? 2.3 * (1 - (1 - k / .5) ** 3) : 2.3 * (1 - ((k - .5) / .55) ** 2); pU.uStop.value.set(tmp.x * .5 + .5, tmp.y * .5 + .5, R, ss(t, T.OFF + .3, T.OFF + .5) * (1 - ss(t, T.DAWN + .5, T.DAWN + 2.0))); pU.uSepia.value = 0; } pU.uFr.value = Math.floor(t * 12) % 7; pU.uFoc.value.set(...c.F); pU.uDark.value = opt.rec ? 1 - ss(t, 0, .7) + ss(t, T.END - .7, T.END - .05) : 0; r.render(PS, PC); };
   const ray = new THREE.Raycaster(), hit = (x, y) => { ray.setFromCamera(new THREE.Vector2(x, y), cam); const h = ray.intersectObjects(who.filter(o => o.G.visible).map(o => o.m), false)[0]; return h ? who.findIndex(o => o.m === h.object) : -1; };
-  return { draw, size, hit, setCouncil, setLive, getActorAnchors, ...(council?{getPropAnchors:()=>councilProps.anchors(cam)}:{}), r, T, CUES: council?{T,BUY:[],CANCEL:[],L:[],RINGS:[],PEEL:[],TUGS:[]}:{T,BUY:f.BUY,CANCEL:f.CANCEL,L:f.landings,RINGS:f.RINGS,PEEL:f.PEEL,TUGS:f.TUGS}, dbg: { u, cam, sc, who, ...(council?{props:()=>({...councilProps.debug(),projectedEyePenGapPx:penEyeClearance()}),ambient:()=>councilAmbient.debug(),collision:()=>castDiagnostics}:{} ) } };
+  return { draw, size, hit, setCouncil, setLive, getActorAnchors, ...(council?{getPropAnchors:()=>councilProps.anchors(cam)}:{}), r, T, CUES: council?{T,BUY:[],CANCEL:[],L:[],RINGS:[],PEEL:[],TUGS:[]}:{T,BUY:f.BUY,CANCEL:f.CANCEL,L:f.landings,RINGS:f.RINGS,PEEL:f.PEEL,TUGS:f.TUGS}, dbg: { u, cam, sc, who, ...(council?{props:()=>({...councilProps.debug(),stage:stage.cue,projectedEyePenGapPx:penEyeClearance()}),ambient:()=>councilAmbient.debug(),collision:()=>castDiagnostics}:{} ) } };
 }

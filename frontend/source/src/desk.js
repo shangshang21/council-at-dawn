@@ -36,7 +36,9 @@ export function build(box, opt = {}) {
   k.at(lapM(), () => { const h = LAP.h; k.slab(LAP.w, LAP.d, h - .06, .5, .06, C.metal, { lw: 2.6 });
     k.quad([-4.75, h + .01, -.0], [4.75, h + .01, -.0], [4.75, h + .01, -3.0], [-4.75, h + .01, -3.0], C.blackD); LAPROWS.forEach((row, i) => { let x = -4.65; const u0 = 9.3 / 14.5; row.forEach(([s, u], q) => { const w = u * u0, zz = -2.72 + i * .52, cx = x + w / 2; x += w; const cap = (dz, d, uv) => { KEYS.push([KEYS.length + 1, cx, zz + dz, s]); k.with({ delay: KEYS.length }, () => k.box(cx, h, zz + dz, w - .09, .11, d, C.key, { lw: .9, jit: .010, noBottom: 1, uvT: uv })); }; if (s === '▲') { cap(-.115, .19); cap(.115, .19); } else cap(0, .42, s ? box['l' + i + ',' + q] : undefined); }); }); 
     k.at(M(0, 0, 1.9), () => k.slab(4.1, 2.6, .02, .2, h, C.metalD, { lw: 1.3, dark: 0 })); });
+  const seam = opt.movingLid ? k.mark() : null;
   k.at(lidM(), () => { const w = LAP.w, H = 7.0; k.at(M(0, 0, 0, 0, Math.PI / 2), () => 0); k.box(0, 0, -.13, w, H, .2, C.metal, { lw: 2.8 }); k.quad([-w / 2 + .1, .1, .0], [w / 2 - .1, .1, .0], [w / 2 - .1, H - .1, .0], [-w / 2 + .1, H - .1, .0], C.blackD); k.at(M(4.0, 7.35, .1, 0, 0, .05), () => k.panel([0, 0, 0], [1, 0, 0], [0, 1, 0], 1.7, 1.7, C.note, { uv: box.note1, lw: 1.7, dark: -.6 })); });
+  if (seam) k.rewind(seam); // 随机数照走，别处的线条一根不变
   // ── 竖屏 ──
   k.at(M(MON.x, 0, MON.z, MON.ry), () => { k.slab(5.4, 3.8, .22, .5, 0, C.blackD); k.box(0, .2, -.9, 1.1, 7, .5, C.black); });
   k.at(monM(), () => { k.box(0, 0, -.25, MON.w + .5, MON.h + .5, .45, C.blackD, { lw: 3 }); k.box(0, 3, -.8, 3, 4, .7, C.black); k.at(M(-2.4, .4, .06, 0, 0, -.06), () => k.panel([0, -.7, 0], [1, 0, 0], [0, 1, 0], 1.6, 1.6, C.note2, { uv: box.note2, lw: 1.6, dark: -.6 })); k.at(M(-.3, .3, .08, 0, 0, .07), () => k.panel([0, -.6, 0], [1, 0, 0], [0, 1, 0], 1.55, 1.55, C.note, { uv: box.note3, lw: 1.6, dark: -.6 })); });
@@ -72,3 +74,9 @@ export function roll() { const k = new Kit(8); k.jit = .01; const o = ROLL.r - .
 
 // Same original pen, isolated only to animate in the integrated notebook scene.
 export function notebookPen(){const k=new Kit(4);k.jit=.035;k.tube([[0,0,-2],[0,0,1.7]],.17,C.blackD);k.tube([[0,0,1.7],[0,0,2.3]],[.16,.02],C.brass);k.line([[.12,.16,-1.9],[.12,.16,-.6]],1.6);return k;}
+
+// 会合上的电脑盖，和贴在盖子上沿的那张纸条。坐标都是相对转轴的。
+export const NOTE_AT = [4.0, 7.35, .1];
+export function laptopLid() { const k = new Kit(4), w = LAP.w, H = 7.0; k.jit = .035; k.box(0, 0, -.13, w, H, .2, C.metal, { lw: 2.8 }); k.quad([-w / 2 + .1, .1, .0], [w / 2 - .1, .1, .0], [w / 2 - .1, H - .1, .0], [-w / 2 + .1, H - .1, .0], C.blackD); return k; }
+export function lidNote(box) { const k = new Kit(5); k.panel([0, 0, 0], [1, 0, 0], [0, 1, 0], 1.7, 1.7, C.note, { uv: box.note1, lw: 1.7, dark: -.6 }); return k; }
+export const hingeM = (k = 0) => lapM().multiply(M(0, LAP.h + .19 * k, -LAP.d / 2, 0, -LAP.tilt + (Math.PI / 2 + LAP.tilt) * k));

@@ -10,7 +10,7 @@ export const archiveMode=params.has('archive');
 export const archiveId=params.get('archive');
 // This route is always offline and takes precedence over quotation mode.
 export const lifecycleMode=!archiveMode&&params.has('lifecycle');
-export const lifecycleScenario=Object.prototype.hasOwnProperty.call(FIXTURE_EVENTS,params.get('lifecycle'))?params.get('lifecycle'):'roundtrip';
+export const lifecycleScenario=Object.prototype.hasOwnProperty.call(FIXTURE_EVENTS,params.get('lifecycle'))?params.get('lifecycle'):'night';
 const NOW=params.get('now');
 export const nowMode=!archiveMode&&!lifecycleMode&&(NOW==='1'||NOW==='sim');
 export const now=NOW==='sim'&&nowMode?createSim():nowMode?createNow(window.__feed?{feedOnly:window.__feed}:{}):null;
