@@ -73,7 +73,7 @@ function setConnected(v){
    clearReceipt();$bubble.hidden=true;$('#market').hidden=true;text('#live-call','连接断了，先停在这一幕。');text('#cinema-chapter','连接中断');text('#cinema-line','先停在这一幕');propInfo=null;settledSeq=-1;S?.setCouncil?.(null,'idle');renderKey='';
  }else if(!was && presented.length){
  const e=presented.at(-1),m=backend?.market;text('#cinema-chapter',chapter[phase]?.[0]+' / '+chapter[phase]?.[2]);text('#cinema-line',say(e,backend?.result));text('#live-call',say(e,backend?.result));
- if(m&&presented.some(x=>x.phase==='snapshot')){$('#market').hidden=false;text('#market-symbol',m.symbol);text('#market-price',format(m.price));text('#market-change','4H '+(Number(m.change4h)>=0?'+':'')+format(m.change4h)+'%');}
+ if(m&&presented.some(x=>x.phase==='snapshot')){$('#market').hidden=false;text('#market-symbol',m.symbol);text('#market-price',format(m.price));text('#market-change',(m.move5!=null?'5 分钟 ':'4 小时 ')+(Number(m.change4h)>=0?'+':'')+format(m.change4h)+'%');}
  if(e.role){$bubble.hidden=false;$bubble.dataset.anchor='false';$bubble.dataset.role=e.role;text('#bubble-role',aliases[e.role]);text('#bubble-text',bubbleLine(e));}
  eventAt=performance.now();eventUntil=eventAt+(manualReview?0:dur(e));settledSeq=-1;propInfo=null;renderKey='';
  }
@@ -108,7 +108,7 @@ function updateStage(e){
  text('#live-call',say(e,backend?.result));text('#cinema-chapter',num+' / '+title);text('#cinema-line',say(e,backend?.result));settledSeq=-1;
  const m=backend?.market;
  if(m&&presented.some(x=>x.phase==='snapshot')){
-   $('#market').hidden=false;text('#market-symbol',m.symbol);text('#market-price',format(m.price));text('#market-change','4H '+(Number(m.change4h)>=0?'+':'')+format(m.change4h)+'%');
+   $('#market').hidden=false;text('#market-symbol',m.symbol);text('#market-price',format(m.price));text('#market-change',(m.move5!=null?'5 分钟 ':'4 小时 ')+(Number(m.change4h)>=0?'+':'')+format(m.change4h)+'%');
  }else $('#market').hidden=true;
  const b=e.role;
  $bubble.hidden=!b;
